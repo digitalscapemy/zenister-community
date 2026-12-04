@@ -1,0 +1,10 @@
+packages:
+    - '.'
+
+publicHoistPattern:
+    - '@inertiajs/core'
+
+# core-js (from posthog-js) only prints a funding message on install;
+# pnpm 11 refuses a frozen install while its build script is unapproved.
+allowBuilds:
+    core-js: false

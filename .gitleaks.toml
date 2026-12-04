@@ -1,0 +1,14 @@
+# gitleaks configuration: the default rules, minus fake values that are there
+# on purpose. Tests use made-up secrets ('fb-secret-0123', 'whsec_test_...'),
+# and the docs show the public Standard Webhooks test vector and example
+# request IDs. Real secrets never belong in the repository: they go in .env
+# or /admin (stored encrypted).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake secrets in tests and documentation examples"
+paths = [
+    '''(^|/)tests/''',
+    '''(^|/)docs/API\.md$''',
+]

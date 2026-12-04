@@ -1,0 +1,143 @@
+# Media: path => method => operation. See App\Api\OpenApi\OpenApiDocument for what
+# is added from the routes; run `php artisan api:openapi` after a change.
+
+'/media':
+    post:
+        operationId: 'createMedia'
+        tags:
+            - 'Media'
+        summary: 'Start an upload, or import a file from a URL.'
+        parameters:
+            - '$ref': '#/components/parameters/IdempotencyKey'
+        requestBody:
+            required: true
+            content:
+                'application/json':
+                    schema:
+                        '$ref': '#/components/schemas/MediaInput'
+        responses:
+            '201':
+                description: 'Created'
+                content:
+                    'application/json':
+                        schema:
+                            '$ref': '#/components/schemas/Media'
+            '401':
+                '$ref': '#/components/responses/Unauthorized'
+            '402':
+                '$ref': '#/components/responses/PaymentRequired'
+            '403':
+                '$ref': '#/components/responses/Forbidden'
+            '409':
+                '$ref': '#/components/responses/Conflict'
+            '422':
+                '$ref': '#/components/responses/Unprocessable'
+            '429':
+                '$ref': '#/components/responses/TooManyRequests'
+'/media/{media_id}/complete':
+    post:
+        operationId: 'completeMedia'
+        tags:
+            - 'Media'
+        summary: 'Finish an upload after every part was sent.'
+        parameters:
+            - name: 'media_id'
+              in: 'path'
+              required: true
+              schema:
+                  type: 'string'
+            - '$ref': '#/components/parameters/IdempotencyKey'
+        requestBody:
+            required: true
+            content:
+                'application/json':
+                    schema:
+                        '$ref': '#/components/schemas/MediaCompleteInput'
+        responses:
+            '200':
+                description: 'OK'
+                content:
+                    'application/json':
+                        schema:
+                            '$ref': '#/components/schemas/Media'
+            '401':
+                '$ref': '#/components/responses/Unauthorized'
+            '402':
+                '$ref': '#/components/responses/PaymentRequired'
+            '403':
+                '$ref': '#/components/responses/Forbidden'
+            '404':
+                '$ref': '#/components/responses/NotFound'
+            '409':
+                '$ref': '#/components/responses/Conflict'
+            '422':
+                '$ref': '#/components/responses/Unprocessable'
+            '429':
+                '$ref': '#/components/responses/TooManyRequests'
+'/media/{media_id}':
+    get:
+        operationId: 'getMedia'
+        tags:
+            - 'Media'
+        summary: 'Get a file of the media library.'
+        parameters:
+            - name: 'media_id'
+              in: 'path'
+              required: true
+              schema:
+                  type: 'string'
+        responses:
+            '200':
+                description: 'OK'
+                content:
+                    'application/json':
+                        schema:
+                            '$ref': '#/components/schemas/Media'
+            '401':
+                '$ref': '#/components/responses/Unauthorized'
+            '403':
+                '$ref': '#/components/responses/Forbidden'
+            '404':
+                '$ref': '#/components/responses/NotFound'
+            '429':
+                '$ref': '#/components/responses/TooManyRequests'
+'/media/upload_links':
+    post:
+        operationId: 'createMediaUploadLink'
+        tags:
+            - 'Media'
+        summary: 'Make a link to a page where a person uploads files into the library.'
+        description: "For files that are on somebody's computer. The page needs no sign-in: the `url` holds a token, which is stored hashed, so it is given in this answer and never again. The link works until `expires_at`, or until the person presses Done or its last file arrived. Files are uploaded as the member behind the key, through the same checks as `POST /media`, and count against the plan's storage (`402 plan_limit_reached` is shown to the person on the page). The link stops working when the key is revoked. A test key makes a link whose files are test files."
+        parameters:
+            - '$ref': '#/components/parameters/IdempotencyKey'
+        requestBody:
+            required: false
+            content:
+                'application/json':
+                    schema:
+                        '$ref': '#/components/schemas/UploadLinkInput'
+        responses:
+            '201':
+                description: 'Created'
+                content:
+                    'application/json':
+                        schema:
+                            '$ref': '#/components/schemas/UploadLink'
+            '422':
+                '$ref': '#/components/responses/Unprocessable'
+'/media/upload_links/{upload_link_id}':
+    get:
+        operationId: 'getMediaUploadLink'
+        tags:
+            - 'Media'
+        summary: 'Where an upload link stands, and the files that arrived through it.'
+        description: 'Poll here after handing the link out. `media` lists the files that were uploaded all the way; some may still be `processing`. `url` is null: the address is only given when the link is made. A test key sees test links, a live key live ones.'
+        responses:
+            '200':
+                description: 'OK'
+                content:
+                    'application/json':
+                        schema:
+                            '$ref': '#/components/schemas/UploadLink'
+            '404':
+                '$ref': '#/components/responses/NotFound'

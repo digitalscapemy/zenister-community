@@ -1,0 +1,44 @@
+name: Bug report
+description: Something does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problems: do not open an issue, see SECURITY.md.
+        Using Zenister Cloud (zenister.ai)? Contact support there instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to ...
+        2. Click ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: v1.0.0 or a commit hash
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform involved
+      multiple: true
+      options: [None, Facebook, Instagram, Threads, YouTube, TikTok, LinkedIn, X, Pinterest, Bluesky, Mastodon, Telegram, Tumblr, WordPress, Google Business Profile]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant lines from storage/logs or `docker compose logs`. Remove tokens and personal data first.
+      render: text

@@ -1,0 +1,378 @@
+@import 'tailwindcss';
+
+@import 'tw-animate-css';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Section colours are referenced through var() in inline styles, so they must always be emitted. */
+@theme static {
+    --color-plan: #ff7a45;
+    --color-inbox: #ff4d9d;
+    --color-insights: #b9f24b;
+    --color-flows: #a07dff;
+    --color-channels: #4cc9f0;
+    --color-agent: #ffd166;
+}
+
+/* The app glow's colour: registered so it fades between sections instead of jumping. */
+@property --glow {
+    syntax: '<color>';
+    inherits: false;
+    initial-value: #ff7a45;
+}
+
+@theme {
+    --font-display: 'Geist', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'Geist Mono', ui-monospace, Consolas, monospace;
+
+    --color-panel: #16171c;
+    --color-panel-2: #1e2026;
+    --color-ok: #5ee2a0;
+    --color-warn: #ffc857;
+    --color-bad: #ff6b6b;
+
+    --font-sans:
+        'Geist', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-sm: calc(var(--radius) - 4px);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* Zenister: a single dark theme. Same values for :root and .dark. See the design notes. */
+:root,
+.dark {
+    color-scheme: dark;
+    --background: #0d0e12;
+    --foreground: #f5f5f7;
+    --card: #16171c;
+    --card-foreground: #f5f5f7;
+    --popover: #1b1c22;
+    --popover-foreground: #f5f5f7;
+    --primary: #ff7a45;
+    --primary-foreground: #1b0d06;
+    --secondary: #1e2026;
+    --secondary-foreground: #f5f5f7;
+    --muted: #1e2026;
+    --muted-foreground: #9b9da8;
+    --accent: #26282f;
+    --accent-foreground: #f5f5f7;
+    --destructive: #ff6b6b;
+    --destructive-foreground: #1b0606;
+    --border: rgb(255 255 255 / 0.09);
+    --input: rgb(255 255 255 / 0.14);
+    --ring: #ff7a45;
+    --chart-1: #ff7a45;
+    --chart-2: #ff4d9d;
+    --chart-3: #b9f24b;
+    --chart-4: #a07dff;
+    --chart-5: #4cc9f0;
+    --radius: 0.9rem;
+    --sidebar: #16171c;
+    --sidebar-foreground: #f5f5f7;
+    --sidebar-primary: #ff7a45;
+    --sidebar-primary-foreground: #1b0d06;
+    --sidebar-accent: #1e2026;
+    --sidebar-accent-foreground: #f5f5f7;
+    --sidebar-border: rgb(255 255 255 / 0.09);
+    --sidebar-ring: #ff7a45;
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+    }
+
+    /* Tailwind v4 resets buttons to cursor: default — restore the hand cursor. */
+    button,
+    [role='button'],
+    [role='tab'],
+    [role='menuitem'],
+    [role='menuitemcheckbox'],
+    [role='menuitemradio'],
+    [role='option'],
+    [role='switch'],
+    [role='checkbox'],
+    [role='radio'],
+    [type='button'],
+    [type='submit'],
+    [type='reset'],
+    [type='checkbox'],
+    [type='radio'],
+    [type='file'],
+    select,
+    summary,
+    label[for] {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    [role='button'][aria-disabled='true'],
+    [data-disabled],
+    input:disabled,
+    select:disabled {
+        cursor: not-allowed;
+    }
+}
+
+/*
+ * The body of a blog post (HTML made from Markdown on the server). Big,
+ * calm type on the dark page, with the page colour (--c) for links and
+ * accents. Scoped to .blog-prose so nothing else on the site changes.
+ */
+@layer components {
+    .blog-prose {
+        font-size: 1.1875rem;
+        line-height: 1.75;
+        color: rgb(245 245 247 / 0.86);
+        overflow-wrap: break-word;
+
+        & > :first-child {
+            margin-top: 0;
+        }
+
+        & > :last-child {
+            margin-bottom: 0;
+        }
+
+        & :where(p, ul, ol, blockquote, pre, table, figure, hr) {
+            margin-block: 1.5rem;
+        }
+
+        & :where(h2, h3, h4) {
+            font-family: var(--font-display);
+            color: var(--foreground);
+            font-weight: 800;
+            text-wrap: balance;
+            scroll-margin-top: 7rem;
+        }
+
+        & h2 {
+            margin-top: 3.25rem;
+            margin-bottom: 1rem;
+            font-size: clamp(1.75rem, 3vw, 2.4rem);
+            line-height: 1.08;
+            letter-spacing: -0.035em;
+        }
+
+        & h3 {
+            margin-top: 2.5rem;
+            margin-bottom: 0.75rem;
+            font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+            line-height: 1.15;
+            letter-spacing: -0.025em;
+        }
+
+        & h4 {
+            margin-top: 2rem;
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+            letter-spacing: -0.01em;
+        }
+
+        & strong {
+            color: var(--foreground);
+            font-weight: 700;
+        }
+
+        & a {
+            color: var(--foreground);
+            font-weight: 600;
+            text-decoration: underline;
+            text-decoration-color: color-mix(in srgb, var(--c, #ff7a45) 70%, transparent);
+            text-decoration-thickness: 2px;
+            text-underline-offset: 4px;
+            transition: text-decoration-color 150ms;
+
+            &:hover {
+                text-decoration-color: var(--c, #ff7a45);
+            }
+        }
+
+        & :where(ul, ol) {
+            padding-left: 1.5rem;
+
+            & li {
+                margin-block: 0.5rem;
+                padding-left: 0.35rem;
+            }
+
+            & li::marker {
+                color: var(--c, #ff7a45);
+                font-weight: 700;
+            }
+        }
+
+        & ul {
+            list-style: disc;
+        }
+
+        & ol {
+            list-style: decimal;
+        }
+
+        & blockquote {
+            border-left: 3px solid var(--c, #ff7a45);
+            border-radius: 0 18px 18px 0;
+            background: rgb(255 255 255 / 0.04);
+            padding: 1.1rem 1.5rem;
+            color: var(--foreground);
+            font-size: 1.25rem;
+            font-style: italic;
+
+            & > :first-child {
+                margin-top: 0;
+            }
+
+            & > :last-child {
+                margin-bottom: 0;
+            }
+        }
+
+        & :not(pre) > code {
+            border-radius: 0.45rem;
+            border: 1px solid rgb(255 255 255 / 0.1);
+            background: rgb(255 255 255 / 0.07);
+            padding: 0.12em 0.4em;
+            font-family: var(--font-mono);
+            font-size: 0.86em;
+            color: var(--foreground);
+        }
+
+        & pre {
+            overflow-x: auto;
+            border-radius: 18px;
+            border: 1px solid rgb(255 255 255 / 0.1);
+            background: rgb(0 0 0 / 0.5);
+            padding: 1.1rem 1.25rem;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            line-height: 1.65;
+            color: var(--foreground);
+        }
+
+        & img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            margin-inline: auto;
+            border-radius: 20px;
+            border: 1px solid rgb(255 255 255 / 0.1);
+        }
+
+        & p:has(> img:only-child) {
+            margin-block: 2.25rem;
+        }
+
+        & hr {
+            border: 0;
+            height: 1px;
+            margin-block: 3rem;
+            background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.2), transparent);
+        }
+
+        & table {
+            display: block;
+            width: 100%;
+            overflow-x: auto;
+            border-collapse: collapse;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        & :where(th, td) {
+            border-bottom: 1px solid rgb(255 255 255 / 0.1);
+            padding: 0.7rem 0.9rem;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        & th {
+            color: var(--foreground);
+            font-weight: 700;
+            border-bottom-color: rgb(255 255 255 / 0.22);
+        }
+    }
+}
+
+/* Landing page loops: a band of light, a slowly turning gradient, a gentle float. */
+@keyframes zen-sweep {
+    0% {
+        transform: translateX(0) skewX(-18deg);
+    }
+    55%,
+    100% {
+        transform: translateX(400%) skewX(-18deg);
+    }
+}
+
+@keyframes zen-shift {
+    0%,
+    100% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+}
+
+@keyframes zen-float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-7px);
+    }
+}

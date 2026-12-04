@@ -1,0 +1,236 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+# A newer push to the same branch or pull request replaces the run in progress.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Same versions as docker/dev.Dockerfile and docker/Dockerfile.
+  PHP_VERSION: '8.4'
+  NODE_VERSION: '22'
+  PNPM_VERSION: '11'
+  PHP_EXTENSIONS: pdo_pgsql, pgsql, pdo_sqlite, redis, intl, gd, zip, bcmath, exif, pcntl
+  # Every artisan boot reads the admin settings through the cache. .env.example
+  # points both at the dev Postgres host, which does not exist here, so keep the
+  # boot off the network. phpunit.xml uses the same two values for the tests.
+  DB_CONNECTION: sqlite
+  CACHE_STORE: array
+
+jobs:
+  php:
+    name: PHP (pint, phpstan, tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # For tests/Postgres only (the claim with FOR UPDATE SKIP LOCKED). Same
+    # image as docker-compose.dev.yml. The suite itself stays on in-memory
+    # SQLite; these tests connect to this service by the PG_TEST_* variables
+    # of the Tests step and to nothing else. The database name must end in
+    # `_testing`: the tests refuse any other (tests/Postgres/PostgresTestDatabase.php).
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: zenister_testing
+          POSTGRES_USER: zenister
+          POSTGRES_PASSWORD: zenister
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U zenister -d zenister_testing"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          tools: composer:v2
+          coverage: none
+
+      # Encrypted settings, sessions and the tests need a key. Set before
+      # `composer install` so every artisan call in this job runs with it.
+      - name: Generate an APP_KEY for this run
+        run: echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+
+      - name: Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-php${{ env.PHP_VERSION }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-php${{ env.PHP_VERSION }}-
+
+      - name: Install Composer packages
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Environment file
+        run: cp .env.example .env
+
+      - name: Code style (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Static analysis (PHPStan)
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      # Feature tests render pages, and the Blade layout needs the Vite manifest,
+      # so the frontend is built before the tests run.
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install pnpm
+        run: npm install -g pnpm@${{ env.PNPM_VERSION }}
+
+      - name: pnpm store directory
+        id: pnpm-store
+        run: echo "dir=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.dir }}
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-${{ runner.os }}-
+
+      - name: Install pnpm packages
+        run: pnpm install --frozen-lockfile
+
+      - name: Build frontend
+        run: pnpm run build
+
+      # `artisan test` runs Pest, which runs both the Pest tests and the older
+      # PHPUnit class tests. phpunit.xml points the tests at in-memory SQLite.
+      # The tests in tests/Postgres (group `postgres`) run in the same go
+      # against the service above. PG_TEST_REQUIRED turns "Postgres is not
+      # reachable" from a skip into a failure, so they cannot silently stop
+      # running here.
+      - name: Tests
+        run: php artisan test
+        env:
+          PG_TEST_HOST: 127.0.0.1
+          PG_TEST_PORT: 5432
+          PG_TEST_USERNAME: zenister
+          PG_TEST_PASSWORD: zenister
+          PG_TEST_DATABASE: zenister_testing
+          PG_TEST_REQUIRED: 'true'
+
+  js:
+    name: JS (types, lint, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # PHP is needed here too: Wayfinder generates TypeScript from the PHP
+      # routes (`php artisan wayfinder:generate`), also during the Vite build.
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          tools: composer:v2
+          coverage: none
+
+      - name: Generate an APP_KEY for this run
+        run: echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+
+      - name: Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-php${{ env.PHP_VERSION }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-php${{ env.PHP_VERSION }}-
+
+      - name: Install Composer packages
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Environment file
+        run: cp .env.example .env
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install pnpm
+        run: npm install -g pnpm@${{ env.PNPM_VERSION }}
+
+      - name: pnpm store directory
+        id: pnpm-store
+        run: echo "dir=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.dir }}
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-${{ runner.os }}-
+
+      - name: Install pnpm packages
+        run: pnpm install --frozen-lockfile
+
+      # The type check needs the generated route helpers; without --with-form it fails.
+      - name: Generate Wayfinder types
+        run: php artisan wayfinder:generate --with-form
+
+      - name: Type check
+        run: pnpm run types:check
+
+      - name: Lint and format check
+        run: pnpm run check
+
+      - name: Build
+        run: pnpm run build
+
+  image:
+    name: Production image (build only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build docker/Dockerfile
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          push: false
+          tags: zenister:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

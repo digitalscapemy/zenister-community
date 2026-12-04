@@ -1,0 +1,112 @@
+# Queue slots: path => method => operation. See App\Api\OpenApi\OpenApiDocument for what
+# is added from the routes; run `php artisan api:openapi` after a change.
+
+'/channels/{channel_id}/queue_slots':
+    get:
+        operationId: 'getQueueSlots'
+        tags:
+            - 'Queue slots'
+        summary: 'The weekly queue slots of a channel.'
+        parameters:
+            - name: 'channel_id'
+              in: 'path'
+              required: true
+              schema:
+                  type: 'string'
+        responses:
+            '200':
+                description: 'OK'
+                content:
+                    'application/json':
+                        schema:
+                            '$ref': '#/components/schemas/Queue'
+            '401':
+                '$ref': '#/components/responses/Unauthorized'
+            '403':
+                '$ref': '#/components/responses/Forbidden'
+            '404':
+                '$ref': '#/components/responses/NotFound'
+            '429':
+                '$ref': '#/components/responses/TooManyRequests'
+    put:
+        operationId: 'replaceQueueSlots'
+        tags:
+            - 'Queue slots'
+        summary: 'Replace the whole weekly queue. Posts already queued keep their time.'
+        x-live-key-required: true
+        description: 'The member behind the key must be allowed to configure channels.'
+        parameters:
+            - name: 'channel_id'
+              in: 'path'
+              required: true
+              schema:
+                  type: 'string'
+        requestBody:
+            required: true
+            content:
+                'application/json':
+                    schema:
+                        '$ref': '#/components/schemas/QueueSlotsInput'
+        responses:
+            '200':
+                description: 'OK'
+                content:
+                    'application/json':
+                        schema:
+                            '$ref': '#/components/schemas/Queue'
+            '401':
+                '$ref': '#/components/responses/Unauthorized'
+            '402':
+                '$ref': '#/components/responses/PaymentRequired'
+            '403':
+                '$ref': '#/components/responses/Forbidden'
+            '404':
+                '$ref': '#/components/responses/NotFound'
+            '409':
+                '$ref': '#/components/responses/Conflict'
+            '422':
+                '$ref': '#/components/responses/Unprocessable'
+            '429':
+                '$ref': '#/components/responses/TooManyRequests'
+'/channels/{channel_id}/queue_slots/next':
+    get:
+        operationId: 'getNextQueueSlots'
+        tags:
+            - 'Queue slots'
+        summary: 'The next free slots, soonest first. `409 no_queue_slots` when the channel has none.'
+        parameters:
+            - name: 'channel_id'
+              in: 'path'
+              required: true
+              schema:
+                  type: 'string'
+            - name: 'count'
+              in: 'query'
+              schema:
+                  type: 'integer'
+                  minimum: 1
+                  maximum: 50
+              description: '1 to 50. Default 5.'
+            - name: 'from'
+              in: 'query'
+              description: 'ISO-8601 with a Z or an offset. The range is [from, to).'
+              schema:
+                  type: 'string'
+                  format: 'date-time'
+        responses:
+            '200':
+                description: 'OK'
+                content:
+                    'application/json':
+                        schema:
+                            '$ref': '#/components/schemas/NextSlots'
+            '401':
+                '$ref': '#/components/responses/Unauthorized'
+            '403':
+                '$ref': '#/components/responses/Forbidden'
+            '404':
+                '$ref': '#/components/responses/NotFound'
+            '422':
+                '$ref': '#/components/responses/Unprocessable'
+            '429':
+                '$ref': '#/components/responses/TooManyRequests'

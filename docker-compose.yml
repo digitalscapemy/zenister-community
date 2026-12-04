@@ -1,0 +1,108 @@
+# Self-host Zenister with Docker Compose: the production image (docker/Dockerfile)
+# in its three roles, plus Postgres and Valkey.
+#
+#   cp .env.selfhost.example .env.selfhost       # then fill in APP_KEY, APP_URL, DB_PASSWORD
+#   docker compose --env-file .env.selfhost up -d --build
+#   docker compose --env-file .env.selfhost exec web php artisan zenister:make-superadmin you@example.com
+#
+# The app listens on 127.0.0.1:${HTTP_PORT:-8091}. Put a reverse proxy with HTTPS
+# (Caddy, Traefik, nginx) in front of it for anything beyond your own machine.
+# docs/DEPLOY.md covers every variable, backups and updating.
+name: zenister
+
+x-app: &app
+    image: zenister:local
+    build:
+        context: .
+        dockerfile: docker/Dockerfile
+    environment: &env
+        APP_NAME: ${APP_NAME:-Zenister}
+        APP_ENV: production
+        APP_DEBUG: 'false'
+        APP_KEY: ${APP_KEY:?Set APP_KEY (base64:... from `openssl rand -base64 32`)}
+        APP_URL: ${APP_URL:?Set APP_URL, the address people open, e.g. https://social.example.com}
+        # Self-hosted: no plan limits and no billing screens. false runs the billing engine.
+        SELF_HOSTED: ${SELF_HOSTED:-true}
+        LOG_CHANNEL: stderr
+        LOG_LEVEL: ${LOG_LEVEL:-info}
+        DB_CONNECTION: pgsql
+        DB_HOST: postgres
+        DB_PORT: '5432'
+        DB_DATABASE: zenister
+        DB_USERNAME: zenister
+        DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+        REDIS_CLIENT: phpredis
+        REDIS_HOST: redis
+        REDIS_PORT: '6379'
+        SESSION_DRIVER: redis
+        CACHE_STORE: redis
+        QUEUE_CONNECTION: redis
+        FILESYSTEM_DISK: local
+        MAIL_MAILER: ${MAIL_MAILER:-log}
+        MAIL_HOST: ${MAIL_HOST:-}
+        MAIL_PORT: ${MAIL_PORT:-587}
+        MAIL_USERNAME: ${MAIL_USERNAME:-}
+        MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+        MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-hello@example.com}
+        TRUSTED_PROXIES: ${TRUSTED_PROXIES:-*}
+        ZENISTER_PRIVACY_URL: ${ZENISTER_PRIVACY_URL:-}
+        ZENISTER_TERMS_URL: ${ZENISTER_TERMS_URL:-}
+        # One queue worker process to start with; raise it on a bigger server.
+        WORKER_PROCESSES: ${WORKER_PROCESSES:-1}
+    volumes:
+        - storage:/app/storage/app
+    restart: unless-stopped
+
+services:
+    web:
+        <<: *app
+        environment:
+            <<: *env
+            CONTAINER_ROLE: web
+        ports: ['127.0.0.1:${HTTP_PORT:-8091}:8080']
+        depends_on:
+            postgres:
+                condition: service_healthy
+            redis:
+                condition: service_started
+
+    worker:
+        <<: *app
+        environment:
+            <<: *env
+            CONTAINER_ROLE: worker
+        depends_on:
+            web:
+                condition: service_healthy
+
+    scheduler:
+        <<: *app
+        environment:
+            <<: *env
+            CONTAINER_ROLE: scheduler
+        depends_on:
+            web:
+                condition: service_healthy
+
+    postgres:
+        image: postgres:17-alpine
+        environment:
+            POSTGRES_DB: zenister
+            POSTGRES_USER: zenister
+            POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+        volumes: [pgdata:/var/lib/postgresql/data]
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U zenister']
+            interval: 5s
+            retries: 10
+        restart: unless-stopped
+
+    redis:
+        image: valkey/valkey:8-alpine
+        volumes: [redisdata:/data]
+        restart: unless-stopped
+
+volumes:
+    pgdata:
+    redisdata:
+    storage:

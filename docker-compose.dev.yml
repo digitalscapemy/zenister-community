@@ -1,0 +1,98 @@
+# Local development. Everything runs in Docker; nothing needs PHP or Node on the host.
+# Host ports are deliberately non-default because this machine runs many projects.
+# Service hostnames (postgres, redis, mailpit) are set in .env; see .env.example.
+#
+#   docker compose -f docker-compose.dev.yml up -d --build
+#   app        http://127.0.0.1:8090
+#   mailpit    http://127.0.0.1:8050
+#   worker     runs queued jobs (publishing, notifications)
+#   scheduler  runs the schedule every minute (the publishing engine's clock)
+name: zenister-app
+
+x-app: &app
+    build:
+        context: .
+        dockerfile: docker/dev.Dockerfile
+    working_dir: /app
+    volumes:
+        - .:/app
+        # Linux builds of the dependencies live in volumes so they never mix with any host install.
+        - vendor:/app/vendor
+        - node_modules:/app/node_modules
+    depends_on:
+        postgres:
+            condition: service_healthy
+        redis:
+            condition: service_started
+
+services:
+    app:
+        <<: *app
+        # Installs and builds only when something is missing, so a normal start takes seconds.
+        # After pulling new dependencies or frontend changes run the install/build commands in the README.
+        command: >
+            sh -c "([ -f vendor/autoload.php ] || composer install --no-interaction --prefer-dist)
+            && ([ -d node_modules/.pnpm ] || pnpm install)
+            && ([ -f public/build/manifest.json ] || pnpm run build)
+            && ([ -f public/js/filament/filament/app.js ] || php artisan filament:assets)
+            && php artisan migrate --force
+            && php artisan serve --host=0.0.0.0 --port=8000"
+        ports: ['127.0.0.1:8090:8000']
+        # The FrankenPHP base image ships a health check that asks Caddy's admin
+        # port (2019). Dev runs `php artisan serve` instead, so that check can
+        # never pass; this one asks the app itself. The long start period covers
+        # the first start, which installs dependencies and builds the frontend.
+        healthcheck:
+            test:
+                ['CMD-SHELL', 'curl -fsS -o /dev/null http://127.0.0.1:8000/up']
+            interval: 30s
+            timeout: 5s
+            retries: 3
+            start_period: 10m
+
+    # Runs queued jobs: publishing posts, notifications, token refreshes.
+    # `queue:listen` starts a fresh process per job, so code changes are picked
+    # up without a restart. It waits for `app` to have installed the dependencies.
+    worker:
+        <<: *app
+        command: >
+            sh -c "until [ -f vendor/autoload.php ]; do sleep 2; done;
+            php artisan queue:listen --queue=$$(php artisan publishing:queues) --tries=1 --timeout=90 --sleep=5"
+        healthcheck:
+            disable: true
+
+    # The clock: runs the schedule in routes/console.php every minute
+    # (`posts:dispatch` claims due posts, tokens are refreshed, ...).
+    scheduler:
+        <<: *app
+        command: >
+            sh -c "until [ -f vendor/autoload.php ]; do sleep 2; done;
+            php artisan schedule:work"
+        healthcheck:
+            disable: true
+
+    postgres:
+        image: postgres:17-alpine
+        environment:
+            POSTGRES_DB: zenister
+            POSTGRES_USER: zenister
+            POSTGRES_PASSWORD: zenister
+        ports: ['127.0.0.1:5450:5432']
+        volumes: [pgdata:/var/lib/postgresql/data]
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U zenister']
+            interval: 5s
+            retries: 10
+
+    redis:
+        image: valkey/valkey:8-alpine
+        ports: ['127.0.0.1:6390:6379']
+
+    mailpit:
+        image: axllent/mailpit:latest
+        ports: ['127.0.0.1:1050:1025', '127.0.0.1:8050:8025']
+
+volumes:
+    pgdata:
+    vendor:
+    node_modules:

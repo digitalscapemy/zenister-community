@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+        <!-- The hosted edition (cloud/), when installed. The * lets PHPUnit skip it when the folder is absent. -->
+        <testsuite name="Cloud">
+            <directory>cloud/tests*</directory>
+        </testsuite>
+        <!-- Against a real Postgres, on the throwaway database `zenister_testing` (never DB_DATABASE). Skipped when Postgres is not reachable. See tests/Postgres/UsesPostgres.php. -->
+        <testsuite name="Postgres">
+            <directory>tests/Postgres</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <!-- The whole suite runs in one process and outgrew PHP's 128M default. -->
+        <ini name="memory_limit" value="1G"/>
+        <env name="APP_ENV" value="testing"/>
+        <!-- Billing and plan limits on, with or without cloud/. tests/Feature/Edition covers SELF_HOSTED=true. -->
+        <env name="SELF_HOSTED" value="false"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="BROADCAST_CONNECTION" value="null"/>
+        <env name="CACHE_STORE" value="array"/>
+        <!-- Tests never depend on a running Node SSR server. -->
+        <env name="INERTIA_SSR_ENABLED" value="false"/>
+        <env name="DB_CONNECTION" value="sqlite"/>
+        <env name="DB_DATABASE" value=":memory:"/>
+        <env name="DB_URL" value=""/>
+        <env name="MAIL_MAILER" value="array"/>
+        <!-- Off so the suite behaves the same with and without ffmpeg installed; the video tests switch it on. -->
+        <env name="MEDIA_FFMPEG" value="false"/>
+        <!-- No gap between two posts on one channel and no hourly or daily caps: tests publish many posts in one frozen second. The pacing tests switch it on. -->
+        <env name="PUBLISH_PACING" value="false"/>
+        <!-- Every "not ready yet" goes back to the queue at the connector's own pace,
+             so tests can step through a wait. tests/Feature/Posts/PollingTest.php
+             switches the fast, in-job polling on. -->
+        <env name="PUBLISH_POLL_INLINE_MAX" value="0"/>
+        <env name="PUBLISH_POLL_FAST" value="86400"/>
+        <env name="PUBLISH_POLL_MEDIUM" value="86400"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="PULSE_ENABLED" value="false"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="NIGHTWATCH_ENABLED" value="false"/>
+    </php>
+</phpunit>

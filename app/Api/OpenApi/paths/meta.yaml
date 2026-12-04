@@ -1,0 +1,18 @@
+# Meta: path => method => operation. See App\Api\OpenApi\OpenApiDocument for what
+# is added from the routes; run `php artisan api:openapi` after a change.
+
+'/openapi.yaml':
+    get:
+        operationId: 'getOpenApi'
+        tags:
+            - 'Meta'
+        summary: 'This document.'
+        description: 'Public: needs no key and counts against no limit.'
+        security: []
+        responses:
+            '200':
+                description: 'OpenAPI 3.1 as YAML.'
+                content:
+                    'application/yaml':
+                        schema:
+                            type: 'string'

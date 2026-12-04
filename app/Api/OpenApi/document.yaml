@@ -1,0 +1,27 @@
+# The head of docs/openapi.yaml. Read by App\Api\OpenApi\OpenApiDocument;
+# the order of `tags` is the order of the paths in the document.
+
+openapi: '3.1.0'
+info:
+    title: 'Zenister API'
+    version: '1.0.0'
+    description: "The public REST API of Zenister, version 1. One credential belongs to one workspace, so no path names a workspace.\n\nConventions (docs/API.md section 1): JSON with snake_case fields; unknown fields are refused; times are ISO-8601 in UTC; lists use `limit` and an opaque `cursor` and answer `{ data, next_cursor }`; every POST accepts `Idempotency-Key`; every answer carries `Request-Id` and `RateLimit-*` headers; errors are `application/problem+json` with a stable `code`.\n\nA key carries scopes and can never do more than the role of the member who created it. A test key (`zen_test_`) simulates publishing and sees only its own posts; everything else is real, so a test key reads it and never changes it."
+servers:
+    - url: '/api/v1'
+      description: 'This installation.'
+security:
+    - apiKey: []
+tags:
+    - name: 'Workspace'
+    - name: 'Members'
+    - name: 'Channels'
+    - name: 'Queue slots'
+    - name: 'Media'
+    - name: 'Posts'
+    - name: 'Series'
+    - name: 'Batches'
+    - name: 'Inbox'
+    - name: 'Insights'
+    - name: 'Flows'
+    - name: 'Webhooks'
+    - name: 'Meta'

@@ -1,0 +1,2379 @@
+# The `components` of docs/openapi.yaml: the schemas, parameters and answers
+# the fragments in paths/ refer to. Read by App\Api\OpenApi\OpenApiDocument.
+
+components:
+    securitySchemes:
+        apiKey:
+            type: 'http'
+            scheme: 'bearer'
+            description: 'An API key: `zen_live_...` or `zen_test_...`.'
+    parameters:
+        IdempotencyKey:
+            name: 'Idempotency-Key'
+            in: 'header'
+            description: 'Up to 255 characters. The same key with the same body replays the first answer for 24 hours.'
+            schema:
+                type: 'string'
+                maxLength: 255
+    responses:
+        BadRequest:
+            description: 'invalid_json, invalid_cursor'
+            content:
+                'application/problem+json':
+                    schema:
+                        '$ref': '#/components/schemas/Problem'
+        Unauthorized:
+            description: 'missing_credentials, invalid_credentials, credentials_expired'
+            content:
+                'application/problem+json':
+                    schema:
+                        '$ref': '#/components/schemas/Problem'
+        PaymentRequired:
+            description: 'feature_not_in_plan, plan_limit_reached'
+            content:
+                'application/problem+json':
+                    schema:
+                        '$ref': '#/components/schemas/Problem'
+        Forbidden:
+            description: 'insufficient_scope, role_forbidden, live_key_required'
+            content:
+                'application/problem+json':
+                    schema:
+                        '$ref': '#/components/schemas/Problem'
+        NotFound:
+            description: 'resource_not_found, route_not_found'
+            content:
+                'application/problem+json':
+                    schema:
+                        '$ref': '#/components/schemas/Problem'
+        Conflict:
+            description: 'invalid_state, no_queue_slots, already_exists, resource_in_use, idempotency_key_reused, idempotency_in_progress, channel_reconnect_required'
+            content:
+                'application/problem+json':
+                    schema:
+                        '$ref': '#/components/schemas/Problem'
+        Unprocessable:
+            description: 'validation_failed, preflight_failed, capability_not_supported'
+            content:
+                'application/problem+json':
+                    schema:
+                        '$ref': '#/components/schemas/Problem'
+        TooManyRequests:
+            description: 'rate_limited, api_quota_exceeded'
+            content:
+                'application/problem+json':
+                    schema:
+                        '$ref': '#/components/schemas/Problem'
+        ServiceUnavailable:
+            description: 'connector_disabled, service_unavailable'
+            content:
+                'application/problem+json':
+                    schema:
+                        '$ref': '#/components/schemas/Problem'
+    schemas:
+        Problem:
+            type: 'object'
+            description: 'RFC 9457 problem document. Extra fields depend on `code` (`required_scope`, `required_role`, `feature`, `limit`, `issues`, `channel_ids`, `upgrade_url`, ...).'
+            properties:
+                type:
+                    type: 'string'
+                    format: 'uri'
+                title:
+                    type: 'string'
+                status:
+                    type: 'integer'
+                detail:
+                    type: 'string'
+                instance:
+                    type: 'string'
+                code:
+                    type: 'string'
+                    description: 'Stable machine code, lower_snake_case. See docs/API.md section 2.'
+                request_id:
+                    type: 'string'
+                errors:
+                    type: 'array'
+                    items:
+                        type: 'object'
+                        properties:
+                            field:
+                                type: 'string'
+                            code:
+                                type: 'string'
+                            message:
+                                type: 'string'
+                        required:
+                            - 'field'
+                            - 'code'
+                            - 'message'
+            required:
+                - 'type'
+                - 'title'
+                - 'status'
+                - 'detail'
+                - 'code'
+                - 'request_id'
+            additionalProperties: true
+        Workspace:
+            type: 'object'
+            properties:
+                id:
+                    type: 'string'
+                name:
+                    type: 'string'
+                timezone:
+                    type: 'string'
+                now:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+                credential:
+                    type: 'object'
+                    additionalProperties: true
+                created_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+            additionalProperties: true
+        Usage:
+            type: 'object'
+            properties:
+                plan:
+                    type: 'object'
+                    additionalProperties: true
+                period:
+                    type: 'object'
+                    additionalProperties: true
+                limits:
+                    type: 'object'
+                    additionalProperties: true
+                features:
+                    type: 'object'
+                    additionalProperties: true
+            additionalProperties: true
+        Member:
+            type: 'object'
+            properties:
+                id:
+                    type: 'string'
+                name:
+                    type: 'string'
+                email:
+                    type: 'string'
+                role:
+                    type: 'string'
+                    enum:
+                        - 'owner'
+                        - 'admin'
+                        - 'editor'
+                        - 'contributor'
+                        - 'viewer'
+                joined_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+            additionalProperties: true
+        MemberRoleInput:
+            type: 'object'
+            properties:
+                role:
+                    type: 'string'
+                    enum:
+                        - 'admin'
+                        - 'editor'
+                        - 'contributor'
+                        - 'viewer'
+            required:
+                - 'role'
+        Invite:
+            type: 'object'
+            properties:
+                id:
+                    type: 'string'
+                email:
+                    type: 'string'
+                role:
+                    type: 'string'
+                    enum:
+                        - 'admin'
+                        - 'editor'
+                        - 'contributor'
+                        - 'viewer'
+                status:
+                    type: 'string'
+                    enum:
+                        - 'pending'
+                        - 'accepted'
+                        - 'expired'
+                invited_by:
+                    type:
+                        - 'string'
+                        - 'null'
+                    description: 'Member ID of who sent it.'
+                expires_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                accepted_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                created_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+            additionalProperties: true
+        InviteInput:
+            type: 'object'
+            properties:
+                email:
+                    type: 'string'
+                    format: 'email'
+                    maxLength: 255
+                role:
+                    type: 'string'
+                    enum:
+                        - 'admin'
+                        - 'editor'
+                        - 'contributor'
+                        - 'viewer'
+            required:
+                - 'email'
+                - 'role'
+        Channel:
+            type: 'object'
+            properties:
+                id:
+                    type: 'string'
+                platform:
+                    type: 'string'
+                name:
+                    type: 'string'
+                handle:
+                    type:
+                        - 'string'
+                        - 'null'
+                avatar_url:
+                    type:
+                        - 'string'
+                        - 'null'
+                status:
+                    type: 'string'
+                    enum:
+                        - 'active'
+                        - 'paused'
+                        - 'reconnect_required'
+                capabilities:
+                    type: 'object'
+                    additionalProperties: true
+                token_expires_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                connected_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                created_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+                updated_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+            additionalProperties: true
+        ChannelHealth:
+            type: 'object'
+            properties:
+                channel_id:
+                    type: 'string'
+                status:
+                    type: 'string'
+                checked_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                checks:
+                    type: 'array'
+                    items:
+                        type: 'object'
+                        additionalProperties: true
+            additionalProperties: true
+        ChannelOptions:
+            type: 'object'
+            properties:
+                channel_id:
+                    type: 'string'
+                platform:
+                    type: 'string'
+                post_types:
+                    type: 'array'
+                    items:
+                        type: 'object'
+                        additionalProperties: true
+                options:
+                    type: 'array'
+                    items:
+                        type: 'object'
+                        additionalProperties: true
+            additionalProperties: true
+        ConnectLinkInput:
+            type: 'object'
+            description: 'Send `platform`, `reconnect_channel_id`, or both when they agree.'
+            properties:
+                platform:
+                    type: 'string'
+                    description: 'One of the platforms of `GET /channels`, e.g. `instagram`.'
+                reconnect_channel_id:
+                    type:
+                        - 'string'
+                        - 'null'
+                    description: 'Reconnect this channel instead of adding one.'
+                expires_in_minutes:
+                    type: 'integer'
+                    minimum: 5
+                    maximum: 1440
+                    default: 30
+        ConnectLink:
+            type: 'object'
+            properties:
+                url:
+                    type: 'string'
+                    format: 'uri'
+                    description: 'Signed. Give it to a member of the workspace who may connect channels.'
+                platform:
+                    type: 'string'
+                reconnect_channel_id:
+                    type:
+                        - 'string'
+                        - 'null'
+                requires_sign_in:
+                    type: 'boolean'
+                    description: 'Always true: the link grants nothing by itself.'
+                expires_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+                created_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+            required:
+                - 'url'
+                - 'platform'
+                - 'expires_at'
+        QueueSlot:
+            type: 'object'
+            properties:
+                weekday:
+                    type: 'integer'
+                    minimum: 1
+                    maximum: 7
+                    description: '1 = Monday ... 7 = Sunday.'
+                time:
+                    type: 'string'
+                    pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"
+                    description: 'HH:MM, 24 hours, in the workspace timezone.'
+            required:
+                - 'weekday'
+                - 'time'
+        Queue:
+            type: 'object'
+            properties:
+                channel_id:
+                    type: 'string'
+                timezone:
+                    type: 'string'
+                slots:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/QueueSlot'
+                waiting:
+                    type: 'integer'
+                    description: 'Posts that hold a slot and have not gone out.'
+            required:
+                - 'channel_id'
+                - 'timezone'
+                - 'slots'
+                - 'waiting'
+            additionalProperties: true
+        QueueSlotsInput:
+            type: 'object'
+            description: 'The whole week. [] clears the queue.'
+            properties:
+                slots:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/QueueSlot'
+            required:
+                - 'slots'
+        NextSlots:
+            type: 'object'
+            properties:
+                channel_id:
+                    type: 'string'
+                timezone:
+                    type: 'string'
+                data:
+                    type: 'array'
+                    items:
+                        type: 'object'
+                        properties:
+                            at:
+                                type: 'string'
+                                format: 'date-time'
+                                description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+                            local_time:
+                                type: 'string'
+            additionalProperties: true
+        Media:
+            type: 'object'
+            properties:
+                id:
+                    type: 'string'
+                status:
+                    type: 'string'
+                    enum:
+                        - 'awaiting_upload'
+                        - 'processing'
+                        - 'ready'
+                        - 'failed'
+                kind:
+                    type: 'string'
+                filename:
+                    type: 'string'
+                content_type:
+                    type:
+                        - 'string'
+                        - 'null'
+                size_bytes:
+                    type:
+                        - 'integer'
+                        - 'null'
+                url:
+                    type:
+                        - 'string'
+                        - 'null'
+                upload:
+                    anyOf:
+                        - type: 'object'
+                          additionalProperties: true
+                        - type: 'null'
+                created_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+            additionalProperties: true
+        MediaInput:
+            type: 'object'
+            description: 'Either `filename`, `content_type` and `size_bytes` (an upload), or `source_url` (an import).'
+            properties:
+                filename:
+                    type: 'string'
+                content_type:
+                    type: 'string'
+                size_bytes:
+                    type: 'integer'
+                source_url:
+                    type: 'string'
+                    format: 'uri'
+            additionalProperties: true
+        MediaCompleteInput:
+            type: 'object'
+            properties:
+                parts:
+                    type: 'array'
+                    items:
+                        type: 'object'
+                        properties:
+                            part_number:
+                                type: 'integer'
+                            etag:
+                                type: 'string'
+            additionalProperties: true
+        UploadLinkInput:
+            type: 'object'
+            properties:
+                max_files:
+                    type: 'integer'
+                    minimum: 1
+                    maximum: 20
+                    default: 10
+                max_total_bytes:
+                    type: 'integer'
+                    minimum: 1
+                    description: 'The most bytes the link takes in all. Default and ceiling: 2 GB. Each file also has the cap of its kind.'
+                expires_in_minutes:
+                    type: 'integer'
+                    minimum: 5
+                    maximum: 120
+                    default: 30
+        UploadLink:
+            type: 'object'
+            properties:
+                id:
+                    type: 'string'
+                url:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'uri'
+                    description: 'The page, with its token. Only in the answer of `POST /media/upload_links`; null afterwards.'
+                status:
+                    type: 'string'
+                    enum:
+                        - 'pending'
+                        - 'completed'
+                        - 'expired'
+                livemode:
+                    type: 'boolean'
+                max_files:
+                    type: 'integer'
+                max_total_bytes:
+                    type: 'integer'
+                media:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/Media'
+                    description: 'The files that arrived through the link.'
+                expires_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+                opened_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                completed_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                created_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+            required:
+                - 'id'
+                - 'status'
+                - 'max_files'
+                - 'media'
+                - 'expires_at'
+        MediaRef:
+            type: 'object'
+            properties:
+                media_id:
+                    type: 'string'
+                alt_text:
+                    type:
+                        - 'string'
+                        - 'null'
+            required:
+                - 'media_id'
+        PostTarget:
+            type: 'object'
+            properties:
+                id:
+                    type: 'string'
+                post_id:
+                    type: 'string'
+                channel_id:
+                    type: 'string'
+                platform:
+                    type: 'string'
+                post_type:
+                    type:
+                        - 'string'
+                        - 'null'
+                status:
+                    type: 'string'
+                    enum:
+                        - 'draft'
+                        - 'scheduled'
+                        - 'publishing'
+                        - 'retrying'
+                        - 'published'
+                        - 'failed'
+                text:
+                    type:
+                        - 'string'
+                        - 'null'
+                media:
+                    anyOf:
+                        - type: 'array'
+                          items:
+                              '$ref': '#/components/schemas/MediaRef'
+                        - type: 'null'
+                scheduled_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                published_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                options:
+                    type: 'object'
+                    additionalProperties: true
+                platform_post_id:
+                    type:
+                        - 'string'
+                        - 'null'
+                permalink:
+                    type:
+                        - 'string'
+                        - 'null'
+                attempts:
+                    type: 'integer'
+                next_attempt_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                hold:
+                    anyOf:
+                        - type: 'object'
+                          additionalProperties: true
+                        - type: 'null'
+                error:
+                    anyOf:
+                        - type: 'object'
+                          additionalProperties: true
+                        - type: 'null'
+                created_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+                updated_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+            additionalProperties: true
+        Post:
+            type: 'object'
+            properties:
+                id:
+                    type: 'string'
+                status:
+                    type: 'string'
+                    enum:
+                        - 'draft'
+                        - 'scheduled'
+                        - 'publishing'
+                        - 'published'
+                        - 'partial'
+                        - 'failed'
+                text:
+                    type:
+                        - 'string'
+                        - 'null'
+                media:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/MediaRef'
+                chain:
+                    type: 'array'
+                    items:
+                        type: 'object'
+                        additionalProperties: true
+                schedule:
+                    type: 'object'
+                    properties:
+                        mode:
+                            type: 'string'
+                            enum:
+                                - 'draft'
+                                - 'now'
+                                - 'at'
+                                - 'queue'
+                        at:
+                            type:
+                                - 'string'
+                                - 'null'
+                            format: 'date-time'
+                scheduled_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                published_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                targets:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/PostTarget'
+                series_id:
+                    type:
+                        - 'string'
+                        - 'null'
+                batch_id:
+                    type:
+                        - 'string'
+                        - 'null'
+                source:
+                    type: 'string'
+                    enum:
+                        - 'app'
+                        - 'api'
+                        - 'mcp'
+                        - 'batch'
+                        - 'flow'
+                        - 'series'
+                created_by:
+                    anyOf:
+                        - type: 'object'
+                          additionalProperties: true
+                        - type: 'null'
+                metadata:
+                    type: 'object'
+                    additionalProperties: true
+                livemode:
+                    type: 'boolean'
+                    description: 'false for a post made with a test key: publishing is simulated.'
+                created_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+                updated_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+            additionalProperties: true
+        Repeat:
+            type: 'object'
+            description: 'Makes the post the first of a series. Only with schedule mode `at`, and only with a live key.'
+            properties:
+                frequency:
+                    type: 'string'
+                    enum:
+                        - 'daily'
+                        - 'weekly'
+                        - 'monthly'
+                interval:
+                    type: 'integer'
+                    minimum: 1
+                weekdays:
+                    type: 'array'
+                    items:
+                        type: 'integer'
+                        minimum: 1
+                        maximum: 7
+                ends:
+                    type: 'object'
+                    properties:
+                        type:
+                            type: 'string'
+                            enum:
+                                - 'never'
+                                - 'after_count'
+                                - 'on_date'
+                        count:
+                            type:
+                                - 'integer'
+                                - 'null'
+                        at:
+                            type:
+                                - 'string'
+                                - 'null'
+                            format: 'date'
+                    required:
+                        - 'type'
+            required:
+                - 'frequency'
+        PostInput:
+            type: 'object'
+            description: 'Unknown fields are refused. `schedule` is required when creating.'
+            properties:
+                text:
+                    type:
+                        - 'string'
+                        - 'null'
+                media:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/MediaRef'
+                chain:
+                    type: 'array'
+                    items:
+                        type: 'object'
+                        properties:
+                            text:
+                                type:
+                                    - 'string'
+                                    - 'null'
+                            media:
+                                type: 'array'
+                                items:
+                                    '$ref': '#/components/schemas/MediaRef'
+                targets:
+                    type: 'array'
+                    items:
+                        type: 'object'
+                        properties:
+                            channel_id:
+                                type: 'string'
+                            text:
+                                type:
+                                    - 'string'
+                                    - 'null'
+                            media:
+                                anyOf:
+                                    - type: 'array'
+                                      items:
+                                          '$ref': '#/components/schemas/MediaRef'
+                                    - type: 'null'
+                            scheduled_at:
+                                type:
+                                    - 'string'
+                                    - 'null'
+                                format: 'date-time'
+                            options:
+                                type: 'object'
+                                additionalProperties: true
+                            post_type:
+                                type:
+                                    - 'string'
+                                    - 'null'
+                        required:
+                            - 'channel_id'
+                schedule:
+                    type: 'object'
+                    description: '`queue` gives every target the next free slot of its channel.'
+                    properties:
+                        mode:
+                            type: 'string'
+                            enum:
+                                - 'draft'
+                                - 'now'
+                                - 'at'
+                                - 'queue'
+                        at:
+                            type:
+                                - 'string'
+                                - 'null'
+                            format: 'date-time'
+                    required:
+                        - 'mode'
+                repeat:
+                    '$ref': '#/components/schemas/Repeat'
+                metadata:
+                    type: 'object'
+                    additionalProperties:
+                        type: 'string'
+        PostTargetInput:
+            type: 'object'
+            properties:
+                text:
+                    type:
+                        - 'string'
+                        - 'null'
+                media:
+                    anyOf:
+                        - type: 'array'
+                          items:
+                              '$ref': '#/components/schemas/MediaRef'
+                        - type: 'null'
+                scheduled_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                options:
+                    type: 'object'
+                    additionalProperties: true
+                post_type:
+                    type:
+                        - 'string'
+                        - 'null'
+        RetryInput:
+            type: 'object'
+            properties:
+                target_ids:
+                    type: 'array'
+                    items:
+                        type: 'string'
+        Preflight:
+            type: 'object'
+            properties:
+                valid:
+                    type: 'boolean'
+                issues:
+                    type: 'array'
+                    items:
+                        type: 'object'
+                        additionalProperties: true
+                resolved:
+                    type: 'object'
+                    properties:
+                        targets:
+                            type: 'array'
+                            items:
+                                type: 'object'
+                                properties:
+                                    channel_id:
+                                        type: 'string'
+                                    scheduled_at:
+                                        type:
+                                            - 'string'
+                                            - 'null'
+                                        format: 'date-time'
+            required:
+                - 'valid'
+                - 'issues'
+                - 'resolved'
+            additionalProperties: true
+        Series:
+            type: 'object'
+            properties:
+                id:
+                    type: 'string'
+                status:
+                    type: 'string'
+                    enum:
+                        - 'active'
+                        - 'paused'
+                        - 'ended'
+                summary:
+                    type: 'string'
+                frequency:
+                    type: 'string'
+                    enum:
+                        - 'daily'
+                        - 'weekly'
+                        - 'monthly'
+                interval:
+                    type: 'integer'
+                weekdays:
+                    type: 'array'
+                    items:
+                        type: 'integer'
+                month_day:
+                    type:
+                        - 'integer'
+                        - 'null'
+                time:
+                    type: 'string'
+                timezone:
+                    type: 'string'
+                starts_on:
+                    type: 'string'
+                    format: 'date'
+                ends:
+                    type: 'object'
+                    properties:
+                        type:
+                            type: 'string'
+                            enum:
+                                - 'never'
+                                - 'after_count'
+                                - 'on_date'
+                        count:
+                            type:
+                                - 'integer'
+                                - 'null'
+                        at:
+                            type:
+                                - 'string'
+                                - 'null'
+                occurrences_created:
+                    type: 'integer'
+                next_run_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                created_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+                updated_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+            additionalProperties: true
+        SeriesInput:
+            type: 'object'
+            description: '`status: ended` is final and cannot be combined with other fields.'
+            properties:
+                status:
+                    type: 'string'
+                    enum:
+                        - 'active'
+                        - 'paused'
+                        - 'ended'
+                frequency:
+                    type: 'string'
+                    enum:
+                        - 'daily'
+                        - 'weekly'
+                        - 'monthly'
+                interval:
+                    type: 'integer'
+                weekdays:
+                    type: 'array'
+                    items:
+                        type: 'integer'
+                ends:
+                    type: 'object'
+                    additionalProperties: true
+                time:
+                    type: 'string'
+                    description: 'HH:MM in the series timezone.'
+                from_post_id:
+                    type: 'string'
+                    description: 'Take the content of this occurrence as the new template.'
+        BatchRowInput:
+            type: 'object'
+            properties:
+                text:
+                    type:
+                        - 'string'
+                        - 'null'
+                scheduled_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                    description: 'With a Z or an offset. Not together with `date` and `time`.'
+                date:
+                    type:
+                        - 'string'
+                        - 'null'
+                    description: 'YYYY-MM-DD in the batch timezone.'
+                time:
+                    type:
+                        - 'string'
+                        - 'null'
+                    description: 'HH:MM in the batch timezone.'
+                channel_ids:
+                    type: 'array'
+                    items:
+                        type: 'string'
+                media_ids:
+                    type: 'array'
+                    items:
+                        type: 'string'
+                media_urls:
+                    type: 'array'
+                    items:
+                        type: 'string'
+                        format: 'uri'
+                post_type:
+                    type:
+                        - 'string'
+                        - 'null'
+                title:
+                    type:
+                        - 'string'
+                        - 'null'
+                link:
+                    type:
+                        - 'string'
+                        - 'null'
+        BatchInput:
+            type: 'object'
+            description: 'Send `rows` or `csv`, never both.'
+            properties:
+                name:
+                    type:
+                        - 'string'
+                        - 'null'
+                timezone:
+                    type:
+                        - 'string'
+                        - 'null'
+                    description: 'IANA name. Default: the workspace timezone.'
+                channel_ids:
+                    type: 'array'
+                    items:
+                        type: 'string'
+                    description: 'Where rows go that name no channel.'
+                rows:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/BatchRowInput'
+                csv:
+                    type: 'string'
+                    description: 'CSV text with a header line, instead of `rows`.'
+        Batch:
+            type: 'object'
+            properties:
+                id:
+                    type: 'string'
+                name:
+                    type:
+                        - 'string'
+                        - 'null'
+                source:
+                    type: 'string'
+                status:
+                    type: 'string'
+                    enum:
+                        - 'ready'
+                        - 'scheduling'
+                        - 'completed'
+                        - 'failed'
+                timezone:
+                    type: 'string'
+                default_channel_ids:
+                    type: 'array'
+                    items:
+                        type: 'string'
+                counts:
+                    type: 'object'
+                    properties:
+                        total:
+                            type: 'integer'
+                        valid:
+                            type: 'integer'
+                        invalid:
+                            type: 'integer'
+                        queued:
+                            type: 'integer'
+                        scheduled:
+                            type: 'integer'
+                        failed:
+                            type: 'integer'
+                progress:
+                    anyOf:
+                        - type: 'object'
+                          additionalProperties: true
+                        - type: 'null'
+                error:
+                    type:
+                        - 'string'
+                        - 'null'
+                max_rows:
+                    type: 'integer'
+                started_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                completed_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                created_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+                updated_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+            additionalProperties: true
+        BatchRow:
+            type: 'object'
+            properties:
+                row:
+                    type: 'integer'
+                status:
+                    type: 'string'
+                    enum:
+                        - 'valid'
+                        - 'invalid'
+                        - 'queued'
+                        - 'scheduled'
+                        - 'failed'
+                text:
+                    type: 'string'
+                date:
+                    type: 'string'
+                time:
+                    type: 'string'
+                scheduled_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                channel_ids:
+                    type: 'array'
+                    items:
+                        type: 'string'
+                unmatched_channels:
+                    type: 'array'
+                    items:
+                        type: 'string'
+                media:
+                    type: 'array'
+                    items:
+                        type: 'object'
+                        properties:
+                            media_id:
+                                type:
+                                    - 'string'
+                                    - 'null'
+                            url:
+                                type:
+                                    - 'string'
+                                    - 'null'
+                post_type:
+                    type:
+                        - 'string'
+                        - 'null'
+                title:
+                    type:
+                        - 'string'
+                        - 'null'
+                link:
+                    type:
+                        - 'string'
+                        - 'null'
+                issues:
+                    type: 'array'
+                    items:
+                        type: 'object'
+                        properties:
+                            channel_id:
+                                type:
+                                    - 'string'
+                                    - 'null'
+                            severity:
+                                type: 'string'
+                            code:
+                                type: 'string'
+                            field:
+                                type:
+                                    - 'string'
+                                    - 'null'
+                            message:
+                                type: 'string'
+                post_id:
+                    type:
+                        - 'string'
+                        - 'null'
+            additionalProperties: true
+        Thread:
+            type: 'object'
+            properties:
+                id:
+                    type: 'string'
+                channel_id:
+                    type: 'string'
+                platform:
+                    type: 'string'
+                kind:
+                    type: 'string'
+                    enum:
+                        - 'comment'
+                        - 'dm'
+                        - 'review'
+                        - 'mention'
+                status:
+                    type: 'string'
+                    enum:
+                        - 'open'
+                        - 'done'
+                snoozed_until:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                    description: 'Set while the conversation is put away: it is still `open`, but out of the open list until then.'
+                assignee_member_id:
+                    type:
+                        - 'string'
+                        - 'null'
+                unread:
+                    type: 'boolean'
+                unread_count:
+                    type: 'integer'
+                participant:
+                    type: 'object'
+                    additionalProperties: true
+                subject:
+                    anyOf:
+                        - type: 'object'
+                          additionalProperties: true
+                        - type: 'null'
+                rating:
+                    type:
+                        - 'integer'
+                        - 'null'
+                message_count:
+                    type: 'integer'
+                last_message_preview:
+                    type:
+                        - 'string'
+                        - 'null'
+                last_message_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+                external_url:
+                    type:
+                        - 'string'
+                        - 'null'
+                capabilities:
+                    type: 'array'
+                    items:
+                        type: 'string'
+                reply_blocked:
+                    anyOf:
+                        - type: 'object'
+                          additionalProperties: true
+                        - type: 'null'
+                reply_max_chars:
+                    type:
+                        - 'integer'
+                        - 'null'
+                reply_window_ends_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                created_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+                updated_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+            additionalProperties: true
+        ThreadInput:
+            type: 'object'
+            properties:
+                status:
+                    type: 'string'
+                    enum:
+                        - 'open'
+                        - 'done'
+                assignee_member_id:
+                    type:
+                        - 'string'
+                        - 'null'
+                    description: 'null removes the assignee.'
+                unread:
+                    type: 'boolean'
+                    description: 'Only `false`: mark the conversation as read.'
+                snoozed_until:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                    description: 'When the conversation comes back: a time with a zone, at most a year ahead. null ends a snooze now.'
+        ThreadBulkInput:
+            type: 'object'
+            properties:
+                thread_ids:
+                    type: 'array'
+                    items:
+                        type: 'string'
+                    minItems: 1
+                    maxItems: 100
+                action:
+                    type: 'string'
+                    enum:
+                        - 'done'
+                        - 'open'
+                        - 'assign'
+                        - 'read'
+                        - 'snooze'
+                assignee_member_id:
+                    type:
+                        - 'string'
+                        - 'null'
+                    description: 'With `assign` only, and required then. null removes the assignee.'
+                snoozed_until:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                    description: 'With `snooze` only, and required then. null ends a snooze now.'
+            required:
+                - 'thread_ids'
+                - 'action'
+        ThreadBulkResult:
+            type: 'object'
+            properties:
+                updated:
+                    type: 'array'
+                    items:
+                        type: 'string'
+                    description: 'IDs of the conversations that were handled.'
+                failed:
+                    type: 'array'
+                    items:
+                        type: 'object'
+                        properties:
+                            id:
+                                type: 'string'
+                            detail:
+                                type: 'string'
+                        required:
+                            - 'id'
+                            - 'detail'
+                    description: 'The others, each with why not.'
+            required:
+                - 'updated'
+                - 'failed'
+        Message:
+            type: 'object'
+            properties:
+                id:
+                    type: 'string'
+                thread_id:
+                    type: 'string'
+                kind:
+                    type: 'string'
+                    enum:
+                        - 'inbound'
+                        - 'outbound'
+                        - 'note'
+                text:
+                    type: 'string'
+                attachments:
+                    type: 'array'
+                    items:
+                        type: 'object'
+                        additionalProperties: true
+                author:
+                    type: 'object'
+                    properties:
+                        type:
+                            type: 'string'
+                            enum:
+                                - 'participant'
+                                - 'member'
+                                - 'flow'
+                                - 'channel'
+                        member_id:
+                            type:
+                                - 'string'
+                                - 'null'
+                        name:
+                            type:
+                                - 'string'
+                                - 'null'
+                        handle:
+                            type:
+                                - 'string'
+                                - 'null'
+                via:
+                    type:
+                        - 'string'
+                        - 'null'
+                status:
+                    type: 'string'
+                    enum:
+                        - 'received'
+                        - 'sending'
+                        - 'sent'
+                        - 'failed'
+                error:
+                    anyOf:
+                        - type: 'object'
+                          additionalProperties: true
+                        - type: 'null'
+                hidden:
+                    type: 'boolean'
+                liked:
+                    type: 'boolean'
+                removed:
+                    type: 'boolean'
+                platform_message_id:
+                    type:
+                        - 'string'
+                        - 'null'
+                in_reply_to_platform_message_id:
+                    type:
+                        - 'string'
+                        - 'null'
+                    description: 'The `platform_message_id` of the message this one answers (a reply to a reply on a comment conversation). Null when it answers the post or starts the conversation.'
+                external_url:
+                    type:
+                        - 'string'
+                        - 'null'
+                sent_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+                created_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+            additionalProperties: true
+        ReplyInput:
+            type: 'object'
+            properties:
+                text:
+                    type:
+                        - 'string'
+                        - 'null'
+                    description: 'Required unless `saved_reply_id` is sent.'
+                saved_reply_id:
+                    type:
+                        - 'string'
+                        - 'null'
+                reply_to_message_id:
+                    type:
+                        - 'string'
+                        - 'null'
+                    description: 'An inbound message of this thread (`msg_…`) to answer. On a comment conversation the reply goes under that comment. Default: the newest inbound message.'
+                set_status:
+                    type: 'string'
+                    enum:
+                        - 'open'
+                        - 'done'
+        NoteInput:
+            type: 'object'
+            properties:
+                text:
+                    type: 'string'
+                    maxLength: 5000
+            required:
+                - 'text'
+        SavedReply:
+            type: 'object'
+            properties:
+                id:
+                    type: 'string'
+                title:
+                    type: 'string'
+                text:
+                    type: 'string'
+                usage_count:
+                    type: 'integer'
+                created_by:
+                    type:
+                        - 'string'
+                        - 'null'
+                created_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+                updated_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+            additionalProperties: true
+        SavedReplyInput:
+            type: 'object'
+            properties:
+                title:
+                    type: 'string'
+                    maxLength: 80
+                text:
+                    type: 'string'
+                    maxLength: 5000
+            required:
+                - 'title'
+                - 'text'
+        Metrics:
+            type: 'object'
+            description: 'A metric the platform does not report is null, never 0.'
+            properties:
+                impressions:
+                    type:
+                        - 'integer'
+                        - 'null'
+                reach:
+                    type:
+                        - 'integer'
+                        - 'null'
+                engagement:
+                    type:
+                        - 'integer'
+                        - 'null'
+                clicks:
+                    type:
+                        - 'integer'
+                        - 'null'
+                followers:
+                    type:
+                        - 'integer'
+                        - 'null'
+            additionalProperties: true
+        InsightsOverview:
+            type: 'object'
+            description: '`channel_id` and `platform` only on the report of one channel.'
+            properties:
+                channel_id:
+                    type: 'string'
+                platform:
+                    type: 'string'
+                from:
+                    type: 'string'
+                    format: 'date'
+                to:
+                    type: 'string'
+                    format: 'date'
+                days:
+                    type: 'integer'
+                timezone:
+                    type: 'string'
+                synced_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                totals:
+                    '$ref': '#/components/schemas/Metrics'
+                previous:
+                    '$ref': '#/components/schemas/Metrics'
+                follower_change:
+                    type:
+                        - 'integer'
+                        - 'null'
+                posts_published:
+                    type: 'integer'
+                previous_posts_published:
+                    type: 'integer'
+                daily:
+                    type: 'array'
+                    items:
+                        type: 'object'
+                        additionalProperties: true
+            additionalProperties: true
+        InsightsChannels:
+            type: 'object'
+            properties:
+                from:
+                    type: 'string'
+                to:
+                    type: 'string'
+                days:
+                    type: 'integer'
+                timezone:
+                    type: 'string'
+                data:
+                    type: 'array'
+                    items:
+                        type: 'object'
+                        properties:
+                            channel_id:
+                                type: 'string'
+                            platform:
+                                type: 'string'
+                            name:
+                                type: 'string'
+                            handle:
+                                type:
+                                    - 'string'
+                                    - 'null'
+                            connected:
+                                type: 'boolean'
+                            status:
+                                type: 'string'
+                            message:
+                                type:
+                                    - 'string'
+                                    - 'null'
+                            synced_at:
+                                type:
+                                    - 'string'
+                                    - 'null'
+                                format: 'date-time'
+                            reported:
+                                type: 'array'
+                                items:
+                                    type: 'string'
+                            totals:
+                                anyOf:
+                                    - '$ref': '#/components/schemas/Metrics'
+                                    - type: 'null'
+                            previous:
+                                anyOf:
+                                    - '$ref': '#/components/schemas/Metrics'
+                                    - type: 'null'
+                            follower_change:
+                                type:
+                                    - 'integer'
+                                    - 'null'
+                            posts_published:
+                                type: 'integer'
+                            engagement_rate:
+                                type:
+                                    - 'number'
+                                    - 'null'
+                        additionalProperties: true
+            additionalProperties: true
+        InsightsPost:
+            type: 'object'
+            properties:
+                post_target_id:
+                    type: 'string'
+                post_id:
+                    type: 'string'
+                channel_id:
+                    type: 'string'
+                platform:
+                    type: 'string'
+                text_preview:
+                    type: 'string'
+                permalink:
+                    type:
+                        - 'string'
+                        - 'null'
+                published_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                synced_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                metrics:
+                    type: 'object'
+                    additionalProperties: true
+            additionalProperties: true
+        BestTimes:
+            type: 'object'
+            properties:
+                timezone:
+                    type: 'string'
+                from:
+                    type: 'string'
+                to:
+                    type: 'string'
+                metric:
+                    type: 'string'
+                sample_size:
+                    type: 'integer'
+                enough:
+                    type: 'boolean'
+                reason:
+                    type:
+                        - 'string'
+                        - 'null'
+                data:
+                    type: 'array'
+                    items:
+                        type: 'object'
+                        properties:
+                            weekday:
+                                type: 'integer'
+                            hour:
+                                type: 'integer'
+                            score:
+                                type: 'number'
+                            posts:
+                                type: 'integer'
+            additionalProperties: true
+        FlowTrigger:
+            type: 'object'
+            properties:
+                type:
+                    type: 'string'
+                    enum:
+                        - 'source_item_found'
+                        - 'post_published'
+                        - 'post_failed'
+                        - 'message_keyword_matched'
+                config:
+                    type: 'object'
+                    additionalProperties: true
+            required:
+                - 'type'
+        FlowAction:
+            type: 'object'
+            properties:
+                type:
+                    type: 'string'
+                    enum:
+                        - 'create_post'
+                        - 'add_first_comment'
+                        - 'repost_after'
+                        - 'delete_after'
+                        - 'send_webhook'
+                        - 'notify'
+                        - 'reply_comment'
+                        - 'send_dm'
+                config:
+                    type: 'object'
+                    additionalProperties: true
+                delay_minutes:
+                    type:
+                        - 'integer'
+                        - 'null'
+            required:
+                - 'type'
+            additionalProperties: true
+        Flow:
+            type: 'object'
+            properties:
+                id:
+                    type: 'string'
+                name:
+                    type: 'string'
+                enabled:
+                    type: 'boolean'
+                status:
+                    type: 'string'
+                    enum:
+                        - 'active'
+                        - 'paused'
+                        - 'errored'
+                trigger:
+                    '$ref': '#/components/schemas/FlowTrigger'
+                conditions:
+                    type: 'array'
+                    items:
+                        type: 'object'
+                        additionalProperties: true
+                actions:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/FlowAction'
+                needs_inbox:
+                    type: 'boolean'
+                run_count:
+                    type: 'integer'
+                last_run_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                last_run_status:
+                    type:
+                        - 'string'
+                        - 'null'
+                disabled_reason:
+                    type:
+                        - 'string'
+                        - 'null'
+                created_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+                updated_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+            additionalProperties: true
+        FlowInput:
+            type: 'object'
+            description: 'IDs inside `config` are public IDs (`ch_`, `src_`). On PATCH every field that is sent replaces its whole value.'
+            properties:
+                name:
+                    type: 'string'
+                    maxLength: 120
+                trigger:
+                    '$ref': '#/components/schemas/FlowTrigger'
+                conditions:
+                    type: 'array'
+                    items:
+                        type: 'object'
+                        additionalProperties: true
+                actions:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/FlowAction'
+                enabled:
+                    type: 'boolean'
+                    description: 'Only when creating. Default false.'
+        FlowRun:
+            type: 'object'
+            properties:
+                id:
+                    type: 'string'
+                flow_id:
+                    type: 'string'
+                status:
+                    type: 'string'
+                    enum:
+                        - 'running'
+                        - 'succeeded'
+                        - 'failed'
+                        - 'skipped'
+                trigger:
+                    type: 'object'
+                    additionalProperties: true
+                steps:
+                    type: 'array'
+                    items:
+                        type: 'object'
+                        additionalProperties: true
+                error:
+                    type:
+                        - 'string'
+                        - 'null'
+                started_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                finished_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                created_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+            additionalProperties: true
+        Source:
+            type: 'object'
+            properties:
+                id:
+                    type: 'string'
+                type:
+                    type: 'string'
+                url:
+                    type: 'string'
+                title:
+                    type: 'string'
+                site_url:
+                    type:
+                        - 'string'
+                        - 'null'
+                status:
+                    type: 'string'
+                    enum:
+                        - 'active'
+                        - 'failing'
+                check_interval_minutes:
+                    type: 'integer'
+                last_checked_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                last_item_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                error:
+                    type:
+                        - 'string'
+                        - 'null'
+                used_by_flow_ids:
+                    type: 'array'
+                    items:
+                        type: 'string'
+                created_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+                updated_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+            additionalProperties: true
+        SourceInput:
+            type: 'object'
+            properties:
+                url:
+                    type: 'string'
+                    format: 'uri'
+                title:
+                    type:
+                        - 'string'
+                        - 'null'
+                check_interval_minutes:
+                    type: 'integer'
+            required:
+                - 'url'
+        WebhookEndpoint:
+            type: 'object'
+            properties:
+                id:
+                    type: 'string'
+                url:
+                    type: 'string'
+                description:
+                    type:
+                        - 'string'
+                        - 'null'
+                status:
+                    type: 'string'
+                    enum:
+                        - 'enabled'
+                        - 'paused'
+                        - 'disabled'
+                disabled_reason:
+                    type:
+                        - 'string'
+                        - 'null'
+                events:
+                    type: 'array'
+                    items:
+                        type: 'string'
+                channel_ids:
+                    anyOf:
+                        - type: 'array'
+                          items:
+                              type: 'string'
+                        - type: 'null'
+                livemode:
+                    type: 'boolean'
+                last_success_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                last_failure_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                consecutive_failures:
+                    type: 'integer'
+                previous_secret_expires_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                secret:
+                    type: 'string'
+                    description: '`whsec_...`. Only in the answer that created or rotated it.'
+                created_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+                updated_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+            additionalProperties: true
+        WebhookInput:
+            type: 'object'
+            description: '`url` and `events` are required when creating; `status` and `rotate_secret` only on PATCH.'
+            properties:
+                url:
+                    type: 'string'
+                    format: 'uri'
+                    description: 'A public https address.'
+                events:
+                    type: 'array'
+                    items:
+                        type: 'string'
+                    description: 'Event names, or ["*"].'
+                description:
+                    type:
+                        - 'string'
+                        - 'null'
+                channel_ids:
+                    anyOf:
+                        - type: 'array'
+                          items:
+                              type: 'string'
+                        - type: 'null'
+                status:
+                    type: 'string'
+                    enum:
+                        - 'enabled'
+                        - 'paused'
+                rotate_secret:
+                    type: 'boolean'
+        WebhookTestInput:
+            type: 'object'
+            properties:
+                event_type:
+                    type: 'string'
+                    description: 'Default `webhook.test`.'
+        WebhookDelivery:
+            type: 'object'
+            properties:
+                id:
+                    type: 'string'
+                webhook_id:
+                    type: 'string'
+                event_id:
+                    type: 'string'
+                event_type:
+                    type: 'string'
+                trigger:
+                    type: 'string'
+                status:
+                    type: 'string'
+                    enum:
+                        - 'pending'
+                        - 'succeeded'
+                        - 'failed'
+                attempt:
+                    type: 'integer'
+                response_status:
+                    type:
+                        - 'integer'
+                        - 'null'
+                response_body_preview:
+                    type:
+                        - 'string'
+                        - 'null'
+                duration_ms:
+                    type:
+                        - 'integer'
+                        - 'null'
+                error:
+                    type:
+                        - 'string'
+                        - 'null'
+                next_attempt_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                last_attempt_at:
+                    type:
+                        - 'string'
+                        - 'null'
+                    format: 'date-time'
+                created_at:
+                    type: 'string'
+                    format: 'date-time'
+                    description: 'ISO-8601 in UTC, whole seconds, ending in Z.'
+            additionalProperties: true
+        Empty:
+            type: 'object'
+            description: 'No fields. Send {} or nothing.'
+            properties: {}
+        MemberPage:
+            type: 'object'
+            properties:
+                data:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/Member'
+                next_cursor:
+                    type:
+                        - 'string'
+                        - 'null'
+            required:
+                - 'data'
+                - 'next_cursor'
+        InvitePage:
+            type: 'object'
+            properties:
+                data:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/Invite'
+                next_cursor:
+                    type:
+                        - 'string'
+                        - 'null'
+            required:
+                - 'data'
+                - 'next_cursor'
+        ChannelPage:
+            type: 'object'
+            properties:
+                data:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/Channel'
+                next_cursor:
+                    type:
+                        - 'string'
+                        - 'null'
+            required:
+                - 'data'
+                - 'next_cursor'
+        PostPage:
+            type: 'object'
+            properties:
+                data:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/Post'
+                next_cursor:
+                    type:
+                        - 'string'
+                        - 'null'
+            required:
+                - 'data'
+                - 'next_cursor'
+        PostTargetPage:
+            type: 'object'
+            properties:
+                data:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/PostTarget'
+                next_cursor:
+                    type:
+                        - 'string'
+                        - 'null'
+            required:
+                - 'data'
+                - 'next_cursor'
+        SeriesPage:
+            type: 'object'
+            properties:
+                data:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/Series'
+                next_cursor:
+                    type:
+                        - 'string'
+                        - 'null'
+            required:
+                - 'data'
+                - 'next_cursor'
+        BatchPage:
+            type: 'object'
+            properties:
+                data:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/Batch'
+                next_cursor:
+                    type:
+                        - 'string'
+                        - 'null'
+            required:
+                - 'data'
+                - 'next_cursor'
+        BatchRowPage:
+            type: 'object'
+            properties:
+                data:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/BatchRow'
+                next_cursor:
+                    type:
+                        - 'string'
+                        - 'null'
+            required:
+                - 'data'
+                - 'next_cursor'
+        ThreadPage:
+            type: 'object'
+            properties:
+                data:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/Thread'
+                next_cursor:
+                    type:
+                        - 'string'
+                        - 'null'
+            required:
+                - 'data'
+                - 'next_cursor'
+        MessagePage:
+            type: 'object'
+            properties:
+                data:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/Message'
+                next_cursor:
+                    type:
+                        - 'string'
+                        - 'null'
+            required:
+                - 'data'
+                - 'next_cursor'
+        SavedReplyPage:
+            type: 'object'
+            properties:
+                data:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/SavedReply'
+                next_cursor:
+                    type:
+                        - 'string'
+                        - 'null'
+            required:
+                - 'data'
+                - 'next_cursor'
+        InsightsPostPage:
+            type: 'object'
+            properties:
+                data:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/InsightsPost'
+                next_cursor:
+                    type:
+                        - 'string'
+                        - 'null'
+            required:
+                - 'data'
+                - 'next_cursor'
+        FlowPage:
+            type: 'object'
+            properties:
+                data:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/Flow'
+                next_cursor:
+                    type:
+                        - 'string'
+                        - 'null'
+            required:
+                - 'data'
+                - 'next_cursor'
+        FlowRunPage:
+            type: 'object'
+            properties:
+                data:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/FlowRun'
+                next_cursor:
+                    type:
+                        - 'string'
+                        - 'null'
+            required:
+                - 'data'
+                - 'next_cursor'
+        SourcePage:
+            type: 'object'
+            properties:
+                data:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/Source'
+                next_cursor:
+                    type:
+                        - 'string'
+                        - 'null'
+            required:
+                - 'data'
+                - 'next_cursor'
+        WebhookEndpointPage:
+            type: 'object'
+            properties:
+                data:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/WebhookEndpoint'
+                next_cursor:
+                    type:
+                        - 'string'
+                        - 'null'
+            required:
+                - 'data'
+                - 'next_cursor'
+        WebhookDeliveryPage:
+            type: 'object'
+            properties:
+                data:
+                    type: 'array'
+                    items:
+                        '$ref': '#/components/schemas/WebhookDelivery'
+                next_cursor:
+                    type:
+                        - 'string'
+                        - 'null'
+            required:
+                - 'data'
+                - 'next_cursor'

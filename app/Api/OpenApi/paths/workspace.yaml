@@ -1,0 +1,41 @@
+# Workspace: path => method => operation. See App\Api\OpenApi\OpenApiDocument for what
+# is added from the routes; run `php artisan api:openapi` after a change.
+
+'/workspace':
+    get:
+        operationId: 'getWorkspace'
+        tags:
+            - 'Workspace'
+        summary: 'The workspace this credential belongs to.'
+        responses:
+            '200':
+                description: 'OK'
+                content:
+                    'application/json':
+                        schema:
+                            '$ref': '#/components/schemas/Workspace'
+            '401':
+                '$ref': '#/components/responses/Unauthorized'
+            '403':
+                '$ref': '#/components/responses/Forbidden'
+            '429':
+                '$ref': '#/components/responses/TooManyRequests'
+'/usage':
+    get:
+        operationId: 'getUsage'
+        tags:
+            - 'Workspace'
+        summary: 'Usage against the plan limits.'
+        responses:
+            '200':
+                description: 'OK'
+                content:
+                    'application/json':
+                        schema:
+                            '$ref': '#/components/schemas/Usage'
+            '401':
+                '$ref': '#/components/responses/Unauthorized'
+            '403':
+                '$ref': '#/components/responses/Forbidden'
+            '429':
+                '$ref': '#/components/responses/TooManyRequests'
