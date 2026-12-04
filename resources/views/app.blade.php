@@ -28,6 +28,9 @@
         </x-inertia::head>
         @if ($seo && view()->exists('cloud::seo'))
             @include('cloud::seo', ['seo' => $seo])
+        @else
+            {{-- Sign-in pages and app screens: never in search results. --}}
+            <meta name="robots" content="noindex, follow">
         @endif
     </head>
     <body class="font-sans antialiased">

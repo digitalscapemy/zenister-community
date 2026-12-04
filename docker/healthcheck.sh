@@ -8,7 +8,15 @@ case "$role" in
         exec curl -fsS -o /dev/null "http://127.0.0.1:${PORT:-8080}/up"
         ;;
     worker | scheduler)
-        tr '\0' ' ' < /proc/1/cmdline | grep -q "artisan"
+        # Healthy while an artisan process runs anywhere in the container. With
+        # WORKER_PROCESSES > 1 the worker's PID 1 is the entrypoint shell, not
+        # artisan, so checking only PID 1 failed every time and Swarm kept
+        # replacing the container (dozens piled up and filled the server's RAM).
+        # "[a]rtisan" keeps grep from matching its own command line.
+        for cmdline in /proc/[0-9]*/cmdline; do
+            tr '\0' ' ' < "$cmdline" 2>/dev/null | grep -q "[a]rtisan" && exit 0
+        done
+        exit 1
         ;;
     *)
         # Entrypoint has not chosen a role yet (or this is a one-off command).
