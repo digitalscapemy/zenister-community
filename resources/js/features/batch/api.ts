@@ -138,11 +138,7 @@ export function getBatch(
     batch: string,
     signal?: AbortSignal,
 ): Promise<BatchResponse> {
-    return request(
-        BatchController.show({ batch }),
-        undefined,
-        signal,
-    );
+    return request(BatchController.show({ batch }), undefined, signal);
 }
 
 export function updateBatch(
@@ -159,10 +155,7 @@ export function updateBatch(
         >;
     },
 ): Promise<BatchResponse> {
-    return request(
-        BatchController.update({ batch }),
-        input,
-    );
+    return request(BatchController.update({ batch }), input);
 }
 
 export function deleteBatch(workspace: string, batch: string): Promise<null> {
@@ -201,10 +194,7 @@ export function addBatchRows(
     batch: string,
     input: { csv?: string; blank?: number },
 ): Promise<BatchImportResponse> {
-    return request(
-        BatchController.addRows({ batch }),
-        input,
-    );
+    return request(BatchController.addRows({ batch }), input);
 }
 
 /** `ids` = these rows; `'all'` = every row that is still open. */
@@ -225,20 +215,14 @@ export function deleteBatchRows(
     batch: string,
     ids: string[],
 ): Promise<BatchResponse & { deleted: number }> {
-    return request(
-        BatchController.deleteRows({ batch }),
-        { ids },
-    );
+    return request(BatchController.deleteRows({ batch }), { ids });
 }
 
 export function scheduleBatch(
     workspace: string,
     batch: string,
 ): Promise<BatchResponse> {
-    return request(
-        BatchController.schedule({ batch }),
-        {},
-    );
+    return request(BatchController.schedule({ batch }), {});
 }
 
 /** True for the error fetch throws when its signal is aborted. */

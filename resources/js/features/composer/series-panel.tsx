@@ -58,7 +58,7 @@ const pill = (active: boolean) =>
  */
 export function SeriesPanel({
     post,
-    workspace,
+    workspace: _workspace,
     timezone,
     busy,
     onStop,
@@ -424,7 +424,7 @@ export function SeriesPanel({
  */
 export function QueueRepeat({
     post,
-    workspace,
+    workspace: _workspace,
     timezone,
     ready,
     blocked,

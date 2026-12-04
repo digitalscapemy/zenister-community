@@ -326,7 +326,8 @@ function Heatmap({
             <div className="sr-only">
                 <table>
                     <caption>
-                        Engagement by weekday and hour, for the hours that had posts
+                        Engagement by weekday and hour, for the hours that had
+                        posts
                     </caption>
                     <thead>
                         <tr>
@@ -366,7 +367,7 @@ function SlotsDialog({
     top,
     channels,
     chosen,
-    workspace,
+    workspace: _workspace,
 }: {
     open: boolean;
     onOpenChange: (open: boolean) => void;

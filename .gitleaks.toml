@@ -8,7 +8,4 @@ useDefault = true
 
 [allowlist]
 description = "Fake secrets in tests and documentation examples"
-paths = [
-    '''(^|/)tests/''',
-    '''(^|/)docs/API\.md$''',
-]
+paths = ['''(^|/)tests/''', '''(^|/)docs/API\.md$''']

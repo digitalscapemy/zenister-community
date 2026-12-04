@@ -576,7 +576,7 @@ final class XConnector extends OAuth2Connector implements CommentsOnPosts, Inbox
             $due = (int) $finalized['finalized_at'] + min(60, max(1, (int) ($finalized['check_after_secs'] ?? 5)));
 
             if ($due > now()->timestamp) {
-                return StepResult::wait(min(60, max(1, $due - now()->timestamp)));
+                return StepResult::wait(min(60, max(1, $due - now()->getTimestamp())));
             }
         }
 

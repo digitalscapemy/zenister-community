@@ -172,10 +172,7 @@ export async function listChannelResources(
     signal?: AbortSignal,
 ): Promise<ChannelResourceItem[]> {
     const response = await request<ChannelResourcesResponse>(
-        ChannelController.resources(
-            { channel, kind },
-            { query: params },
-        ),
+        ChannelController.resources({ channel, kind }, { query: params }),
         undefined,
         signal,
     );
@@ -215,11 +212,7 @@ export function getPost(
     id: string,
     signal?: AbortSignal,
 ): Promise<PostSavedResponse> {
-    return request(
-        PostController.show({ post: id }),
-        undefined,
-        signal,
-    );
+    return request(PostController.show({ post: id }), undefined, signal);
 }
 
 export function createPost(
@@ -234,10 +227,7 @@ export function updatePost(
     id: string,
     input: SavePostInput,
 ): Promise<PostSavedResponse> {
-    return request(
-        PostController.update({ post: id }),
-        input,
-    );
+    return request(PostController.update({ post: id }), input);
 }
 
 export function schedulePost(
@@ -245,10 +235,7 @@ export function schedulePost(
     id: string,
     input: SchedulePostInput,
 ): Promise<PostResponse> {
-    return request(
-        PostController.schedule({ post: id }),
-        input,
-    );
+    return request(PostController.schedule({ post: id }), input);
 }
 
 export function reschedulePost(
@@ -256,46 +243,32 @@ export function reschedulePost(
     id: string,
     input: SchedulePostInput,
 ): Promise<PostResponse> {
-    return request(
-        PostController.reschedule({ post: id }),
-        input,
-    );
+    return request(PostController.reschedule({ post: id }), input);
 }
 
 export function publishPostNow(
     workspace: string,
     id: string,
 ): Promise<PostResponse> {
-    return request(
-        PostController.publish({ post: id }),
-        {},
-    );
+    return request(PostController.publish({ post: id }), {});
 }
 
 export function unschedulePost(
     workspace: string,
     id: string,
 ): Promise<PostResponse> {
-    return request(
-        PostController.unschedule({ post: id }),
-        {},
-    );
+    return request(PostController.unschedule({ post: id }), {});
 }
 
 export function duplicatePost(
     workspace: string,
     id: string,
 ): Promise<PostResponse> {
-    return request(
-        PostController.duplicate({ post: id }),
-        {},
-    );
+    return request(PostController.duplicate({ post: id }), {});
 }
 
 export function deletePost(workspace: string, id: string): Promise<null> {
-    return request(
-        PostController.destroy({ post: id }),
-    );
+    return request(PostController.destroy({ post: id }));
 }
 
 export function retryTarget(
@@ -303,10 +276,7 @@ export function retryTarget(
     id: string,
     target: string,
 ): Promise<PostResponse> {
-    return request(
-        PostController.retry({ post: id, target }),
-        {},
-    );
+    return request(PostController.retry({ post: id, target }), {});
 }
 
 /** "Try again" on a first comment, repost or delete later that failed on one channel. */

@@ -27,6 +27,7 @@ use Illuminate\Mail\Message;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Symfony\Component\Mime\Message as MimeMessage;
 use Throwable;
 use UnitEnum;
 
@@ -154,7 +155,8 @@ class Integrations extends Page implements HasTable
                     return;
                 }
 
-                $id = $sent?->getOriginalMessage()->getHeaders()->get('X-Sendscape-Email-ID')?->getBodyAsString();
+                $original = $sent?->getOriginalMessage();
+                $id = $original instanceof MimeMessage ? $original->getHeaders()->get('X-Sendscape-Email-ID')?->getBodyAsString() : null;
 
                 Notification::make()->success()->title("Test email sent to {$data['to']}")
                     ->body('From '.$from.($id ? ". Sendscape email ID: {$id}" : '').'. Delivery is checked by Sendscape afterwards; look in the inbox (and spam).')

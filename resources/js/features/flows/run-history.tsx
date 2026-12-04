@@ -207,8 +207,7 @@ export function RunHistory({
 
         try {
             const run = await postForRun(
-                FlowController.test({ flow: flow.id })
-                    .url,
+                FlowController.test({ flow: flow.id }).url,
                 real ? { real: true, confirm: true } : {},
             );
 
@@ -628,7 +627,7 @@ function RunRow({
 function StepRow({
     step,
     label,
-    workspace,
+    workspace: _workspace,
 }: {
     step: FlowRunStep;
     label: string;
@@ -699,9 +698,7 @@ function StepRow({
 
             {postId && (
                 <a
-                    href={
-                        editPost({ post: postId }).url
-                    }
+                    href={editPost({ post: postId }).url}
                     className="justify-self-start text-sm font-semibold text-(--c) underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-foreground"
                 >
                     Open the post

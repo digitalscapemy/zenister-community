@@ -194,7 +194,7 @@ const finishOnEnter = (event: KeyboardEvent<HTMLInputElement>) => {
 const GridRow = memo(function GridRow({
     row,
     offset,
-    workspace,
+    workspace: _workspace,
     channels,
     defaults,
     editable,

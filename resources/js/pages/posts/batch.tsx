@@ -995,10 +995,7 @@ function Start({
             >
                 <motion.div variants={fadeUp}>
                     <Button asChild size="sm" variant="secondary">
-                        <Link
-                            href={plan().url}
-                            data-test="batch-close"
-                        >
+                        <Link href={plan().url} data-test="batch-close">
                             <ChevronLeft />
                             Plan
                         </Link>
@@ -1128,7 +1125,7 @@ function StartTile({
 
 function RecentBatch({
     batch,
-    workspace,
+    workspace: _workspace,
 }: {
     batch: Batch;
     workspace: string;

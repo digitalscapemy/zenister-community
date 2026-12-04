@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Contracts\Config\Repository as Config;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Encryption\Encrypter;
+use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -69,7 +70,7 @@ class SystemSettings
      */
     private bool $unavailable = false;
 
-    private ?Encrypter $encrypter = null;
+    private (Encrypter&StringEncrypter)|null $encrypter = null;
 
     /** @var list<Closure(): void> */
     private array $afterApplying = [];
@@ -408,7 +409,7 @@ class SystemSettings
      * Resolved on first use, not in the constructor: building the encrypter
      * throws when there is no APP_KEY, and this class is created at boot.
      */
-    private function encrypter(): Encrypter
+    private function encrypter(): Encrypter&StringEncrypter
     {
         return $this->encrypter ??= $this->container->make(Encrypter::class);
     }

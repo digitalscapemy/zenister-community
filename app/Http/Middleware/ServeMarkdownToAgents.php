@@ -76,7 +76,7 @@ class ServeMarkdownToAgents
         $xpath = new DOMXPath($dom);
         $title = trim((string) $xpath->evaluate('string(//title)'));
         $description = trim((string) $xpath->evaluate('string(//meta[@name="description"]/@content)'));
-        $main = $xpath->query('//main')->item(0);
+        $main = ($xpath->query('//main') ?: null)?->item(0);
 
         $body = $main instanceof DOMElement ? $this->blocks($main, $origin) : '';
         $body = trim((string) preg_replace("/\n{3,}/", "\n\n", $body));
@@ -142,7 +142,11 @@ class ServeMarkdownToAgents
     {
         $rows = [];
 
-        foreach ((new DOMXPath($table->ownerDocument))->query('.//tr', $table) as $tr) {
+        foreach ((new DOMXPath($table->ownerDocument))->query('.//tr', $table) ?: [] as $tr) {
+            if (! $tr instanceof DOMElement) {
+                continue;
+            }
+
             $cells = [];
 
             foreach ($tr->childNodes as $cell) {

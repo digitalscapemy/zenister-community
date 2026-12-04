@@ -230,7 +230,11 @@
             color: var(--foreground);
             font-weight: 600;
             text-decoration: underline;
-            text-decoration-color: color-mix(in srgb, var(--c, #ff7a45) 70%, transparent);
+            text-decoration-color: color-mix(
+                in srgb,
+                var(--c, #ff7a45) 70%,
+                transparent
+            );
             text-decoration-thickness: 2px;
             text-underline-offset: 4px;
             transition: text-decoration-color 150ms;
@@ -319,7 +323,12 @@
             border: 0;
             height: 1px;
             margin-block: 3rem;
-            background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.2), transparent);
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgb(255 255 255 / 0.2),
+                transparent
+            );
         }
 
         & table {

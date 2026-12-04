@@ -191,8 +191,7 @@ export default function Insights({
         }
 
         router.get(
-            insights({ query: queryOf({ ...current, ...changes }) })
-                .url,
+            insights({ query: queryOf({ ...current, ...changes }) }).url,
             {},
             {
                 preserveState: true,

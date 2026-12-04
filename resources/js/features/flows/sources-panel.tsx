@@ -290,7 +290,7 @@ export function SourcesPanel({
 }
 
 function AddSource({
-    workspace,
+    workspace: _workspace,
     intervals,
     onDone,
 }: {

@@ -50,7 +50,11 @@ export function GetStarted(props: Props) {
 }
 
 /** Three steps, the next one to do highlighted. */
-function Checklist({ workspace, connectedChannels, canWrite }: Props) {
+function Checklist({
+    workspace: _workspace,
+    connectedChannels,
+    canWrite,
+}: Props) {
     const steps = [
         connectedChannels > 0
             ? {

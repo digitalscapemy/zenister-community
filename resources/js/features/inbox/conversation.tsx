@@ -463,7 +463,7 @@ function Header({
 }
 
 function Messages({
-    workspace,
+    workspace: _workspace,
     thread,
     messages,
     canAct,

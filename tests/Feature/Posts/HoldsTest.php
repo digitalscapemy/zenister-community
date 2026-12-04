@@ -5,6 +5,7 @@ use App\Actions\Channels\DisconnectChannel;
 use App\Actions\Channels\SetChannelPaused;
 use App\Actions\Posts\RetryTarget;
 use App\Connectors\ConnectorApps;
+use App\Connectors\Exceptions\AppCredentialsError;
 use App\Connectors\Exceptions\AuthExpired;
 use App\Connectors\Exceptions\PermanentError;
 use App\Connectors\Exceptions\TransientError;
@@ -14,6 +15,7 @@ use App\Enums\HoldReason;
 use App\Enums\PostStatus;
 use App\Enums\PostTargetStatus;
 use App\Enums\TeamRole;
+use App\Exceptions\Posts\InvalidPostState;
 use App\Models\Connector;
 use App\Models\Post;
 use App\Models\PostTarget;
@@ -290,7 +292,7 @@ it('lets the author retry a post held because the platform refused our app, with
     $post = $this->scheduled($this->user, $this->team, [$this->channel]);
     $this->makeDue($post);
 
-    $this->fake->on('publish', new \App\Connectors\Exceptions\AppCredentialsError("Zenister's X API plan does not allow this right now.", 402));
+    $this->fake->on('publish', new AppCredentialsError("Zenister's X API plan does not allow this right now.", 402));
     $this->tick();
 
     $target = $this->target($post);
@@ -314,4 +316,4 @@ it('does not offer retry for a post held for the channel', function () {
     expect(RetryTarget::retryable($this->target($post)))->toBeFalse();
 
     app(RetryTarget::class)->handle($this->user, $post, $this->target($post));
-})->throws(\App\Exceptions\Posts\InvalidPostState::class);
+})->throws(InvalidPostState::class);

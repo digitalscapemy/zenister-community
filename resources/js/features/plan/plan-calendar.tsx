@@ -544,7 +544,7 @@ type ChipProps = {
 /** A post on the calendar: time, status icon and first words. Drag it when it can be moved. */
 function CalendarChip({
     post,
-    workspace,
+    workspace: _workspace,
     detailed,
     busy,
     lifted,

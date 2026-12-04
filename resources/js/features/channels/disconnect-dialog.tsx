@@ -46,7 +46,7 @@ export function DisconnectDialog({ channel, workspace, onClose }: Props) {
 
 function DisconnectBody({
     channel,
-    workspace,
+    workspace: _workspace,
     onClose,
 }: Props & { channel: Channel }) {
     const form = useForm({ name: '' });

@@ -44,7 +44,11 @@ function messageFor(status: number, body: unknown): string {
         }
 
         // 503 carries a sentence from the server (storage refused the upload).
-        if (status !== 403 && (status < 500 || status === 503) && data.message) {
+        if (
+            status !== 403 &&
+            (status < 500 || status === 503) &&
+            data.message
+        ) {
             return data.message;
         }
     }
@@ -134,11 +138,7 @@ export function getMedia(
     id: string,
     signal?: AbortSignal,
 ): Promise<MediaItem> {
-    return request(
-        MediaController.show({ media: id }),
-        undefined,
-        signal,
-    );
+    return request(MediaController.show({ media: id }), undefined, signal);
 }
 
 export function updateAltText(
@@ -146,16 +146,13 @@ export function updateAltText(
     id: string,
     altText: string,
 ): Promise<MediaItem> {
-    return request(
-        MediaController.update({ media: id }),
-        { alt_text: altText },
-    );
+    return request(MediaController.update({ media: id }), {
+        alt_text: altText,
+    });
 }
 
 export function deleteMedia(workspace: string, id: string): Promise<null> {
-    return request(
-        MediaController.destroy({ media: id }),
-    );
+    return request(MediaController.destroy({ media: id }));
 }
 
 /** PUT one part of a file to its signed address; resolves with the part's ETag. */

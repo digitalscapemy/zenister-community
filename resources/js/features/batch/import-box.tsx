@@ -129,7 +129,7 @@ export function PasteBox({ busy, onImport }: ImportProps) {
 /** The columns an import understands, and the template to start from. */
 export function ColumnGuide({
     columns,
-    workspace,
+    workspace: _workspace,
     className,
 }: {
     columns: BatchColumn[];

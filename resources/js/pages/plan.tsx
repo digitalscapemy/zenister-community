@@ -1029,7 +1029,7 @@ export default function Plan({
 /** The next post that goes out: the biggest thing on Plan. */
 function NextUp({
     post,
-    workspace,
+    workspace: _workspace,
     timezone,
     today,
     onMove,

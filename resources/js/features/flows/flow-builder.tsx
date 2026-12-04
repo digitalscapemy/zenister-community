@@ -70,7 +70,7 @@ type Props = {
  * (conditions, all must hold), Then (actions, in order). No canvas.
  */
 export function FlowBuilder({
-    workspace,
+    workspace: _workspace,
     initial,
     wasActive,
     catalog,
@@ -187,11 +187,7 @@ export function FlowBuilder({
                 options,
             );
         } else {
-            router.post(
-                FlowController.store().url,
-                payload,
-                options,
-            );
+            router.post(FlowController.store().url, payload, options);
         }
     };
 

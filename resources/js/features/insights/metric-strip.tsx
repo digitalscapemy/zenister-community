@@ -97,7 +97,7 @@ export function MetricStrip({
                         data-test={`metric-${key}`}
                         onClick={() => onSelect(key)}
                         className={cn(
-                            'relative flex min-w-0 flex-col items-start gap-1.5 rounded-2xl px-3 py-3 text-left break-words sm:px-4 sm:py-3.5 outline-none focus-visible:ring-2 focus-visible:ring-foreground',
+                            'relative flex min-w-0 flex-col items-start gap-1.5 rounded-2xl px-3 py-3 text-left break-words outline-none focus-visible:ring-2 focus-visible:ring-foreground sm:px-4 sm:py-3.5',
                             !active && 'hover:bg-white/[0.04]',
                         )}
                     >

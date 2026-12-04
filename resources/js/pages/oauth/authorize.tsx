@@ -115,8 +115,8 @@ function AdminConsent({
                 <ShieldAlert className="mt-0.5 size-5 shrink-0" />
                 <span>
                     This app will be able to act as a Zenister superadmin: see
-                    and change every account, workspace, plan, coupon,
-                    connector and blog post.
+                    and change every account, workspace, plan, coupon, connector
+                    and blog post.
                 </span>
             </motion.div>
 

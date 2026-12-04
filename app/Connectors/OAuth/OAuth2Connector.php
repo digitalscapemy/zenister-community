@@ -184,9 +184,10 @@ abstract class OAuth2Connector implements AuthFlow, Connector
     }
 
     /**
-     * Extra parameters for the authorize URL.
+     * Extra parameters for the authorize URL. A null value removes that
+     * parameter from the query.
      *
-     * @return array<string, string>
+     * @return array<string, string|null>
      */
     protected function authorizeParams(ConnectAttempt $attempt): array
     {

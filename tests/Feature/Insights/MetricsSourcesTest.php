@@ -5,11 +5,13 @@ use App\Connectors\Exceptions\AuthExpired;
 use App\Connectors\Exceptions\PermanentError;
 use App\Connectors\Exceptions\RateLimited;
 use App\Connectors\Manifest\MetricsProfile;
+use App\Connectors\OAuth\MetaGraph;
 use App\Connectors\Runtime\TokenSet;
 use App\Insights\MetricsSources;
 use App\Models\ConnectorApp;
 use App\Support\SafeHttp;
 use Carbon\CarbonImmutable;
+use GuzzleHttp\Psr7\Response;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\Feature\Insights\SeedsInsights;
@@ -137,8 +139,8 @@ it('still reads Facebook post engagement when Meta answers the post insights wit
 });
 
 it('names what Meta said when it answers with a 500', function () {
-    $e = \App\Connectors\OAuth\MetaGraph::failure('Facebook', new \Illuminate\Http\Client\Response(
-        new \GuzzleHttp\Psr7\Response(500, [], json_encode(['error' => ['message' => 'Unknown thing', 'code' => 100]])),
+    $e = MetaGraph::failure('Facebook', new Illuminate\Http\Client\Response(
+        new Response(500, [], json_encode(['error' => ['message' => 'Unknown thing', 'code' => 100]])),
     ));
 
     expect($e->getMessage())->toBe('Facebook is having problems (HTTP 500: Unknown thing (code 100)). Try again in a moment.');

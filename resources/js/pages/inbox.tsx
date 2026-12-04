@@ -214,9 +214,7 @@ function InboxScreen({
                     </span>
                     {can('channel:connect') && workspace && (
                         <Button asChild size="sm" variant="secondary">
-                            <Link href={channelsRoute().url}>
-                                Reconnect
-                            </Link>
+                            <Link href={channelsRoute().url}>Reconnect</Link>
                         </Button>
                     )}
                 </li>
@@ -233,10 +231,7 @@ function InboxScreen({
                     title="No channel with an inbox yet"
                     action={
                         workspace && (
-                            <Link
-                                href={channelsRoute().url}
-                                className={pill}
-                            >
+                            <Link href={channelsRoute().url} className={pill}>
                                 Connect a channel
                             </Link>
                         )

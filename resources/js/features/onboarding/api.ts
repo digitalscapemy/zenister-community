@@ -1,8 +1,8 @@
-import { request } from "@/features/posts/api";
-import { finish, show, skip, workspace } from "@/routes/onboarding";
+import { request } from '@/features/posts/api';
+import { finish, show, skip, workspace } from '@/routes/onboarding';
 
 /** Mirrors `App\Onboarding\OnboardingStep`. */
-export type OnboardingStep = "channel" | "post" | "done";
+export type OnboardingStep = 'channel' | 'post' | 'done';
 
 /** Where the person is in the guided start, from `App\Onboarding\Onboarding::state()`. */
 export type OnboardingState = {

@@ -4,12 +4,12 @@ namespace App\Connectors\Facebook;
 
 use App\Connectors\Exceptions\PermanentError;
 use App\Connectors\Exceptions\TransientError;
-use App\Connectors\Runtime\ConnectorException;
 use App\Connectors\Manifest\MetricsProfile;
 use App\Connectors\Metrics\MetricsReader;
 use App\Connectors\OAuth\MetaGraph;
 use App\Connectors\Runtime\ChannelContext;
 use App\Connectors\Runtime\ChannelMetrics;
+use App\Connectors\Runtime\ConnectorException;
 use App\Connectors\Runtime\MetricSet;
 use Carbon\CarbonImmutable;
 

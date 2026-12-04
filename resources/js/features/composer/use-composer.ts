@@ -602,9 +602,7 @@ export function useComposer({ workspace, postId, timezone, channel }: Options) {
 
                 session.current.leaving = true;
                 toast.success('Duplicated as a new draft.');
-                router.visit(
-                    editPost({ post: copy.id }).url,
-                );
+                router.visit(editPost({ post: copy.id }).url);
             }),
         /** Delete the post (no save first: it is going away). */
         remove: async () => {

@@ -19,11 +19,7 @@ export function getChannelQueue(
     channel: string,
     signal?: AbortSignal,
 ): Promise<ChannelQueue> {
-    return request(
-        QueueSlotController.show({ channel }),
-        undefined,
-        signal,
-    );
+    return request(QueueSlotController.show({ channel }), undefined, signal);
 }
 
 /** Replace every slot of a channel. Posts already in its queue keep their time. */
@@ -32,10 +28,7 @@ export function saveChannelQueue(
     channel: string,
     slots: QueueSlot[],
 ): Promise<ChannelQueue> {
-    return request(
-        QueueSlotController.update({ channel }),
-        { slots },
-    );
+    return request(QueueSlotController.update({ channel }), { slots });
 }
 
 /** The slot each channel would give a post added to its queue now. */
@@ -45,7 +38,8 @@ export function previewQueue(
     signal?: AbortSignal,
 ): Promise<QueuePreview> {
     return request(
-        QueueSlotController.preview(channels === null
+        QueueSlotController.preview(
+            channels === null
                 ? {}
                 : { query: { channels: channels.join(',') } },
         ),
@@ -59,10 +53,7 @@ export function queuePost(
     workspace: string,
     id: string,
 ): Promise<PostResponse> {
-    return request(
-        SeriesController.queue({ post: id }),
-        {},
-    );
+    return request(SeriesController.queue({ post: id }), {});
 }
 
 /** Schedule the post and make it repeat. */
@@ -71,10 +62,7 @@ export function repeatPost(
     id: string,
     input: RepeatPostInput,
 ): Promise<RepeatPostResponse> {
-    return request(
-        SeriesController.store({ post: id }),
-        input,
-    );
+    return request(SeriesController.store({ post: id }), input);
 }
 
 /** Change a repeating post from now on. */
@@ -83,10 +71,7 @@ export function updateSeries(
     series: string,
     input: UpdateSeriesInput,
 ): Promise<SeriesResponse> {
-    return request(
-        SeriesController.update({ series }),
-        input,
-    );
+    return request(SeriesController.update({ series }), input);
 }
 
 /** Stop a repeating post: its future posts that have not gone out are deleted. */
@@ -94,7 +79,5 @@ export function stopSeries(
     workspace: string,
     series: string,
 ): Promise<SeriesResponse> {
-    return request(
-        SeriesController.destroy({ series }),
-    );
+    return request(SeriesController.destroy({ series }));
 }

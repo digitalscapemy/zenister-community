@@ -88,7 +88,11 @@ type Props = {
 };
 
 /** "Next free slot", spelled out: the time each channel would get, before anything is confirmed. */
-export function QueuePreviewList({ state, channels, workspace }: Props) {
+export function QueuePreviewList({
+    state,
+    channels,
+    workspace: _workspace,
+}: Props) {
     if (channels.length === 0) {
         return (
             <p className="text-sm text-muted-foreground">

@@ -52,9 +52,12 @@ type CloudExtension = {
 
 const cloud: CloudExtension =
     Object.values(
-        import.meta.glob<CloudExtension>('../../cloud/resources/js/extend.tsx', {
-            eager: true,
-        }),
+        import.meta.glob<CloudExtension>(
+            '../../cloud/resources/js/extend.tsx',
+            {
+                eager: true,
+            },
+        ),
     )[0] ?? {};
 
 export function layout(name: string) {

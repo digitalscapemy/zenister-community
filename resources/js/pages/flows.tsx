@@ -274,9 +274,7 @@ export default function Flows({
                                         <p className="relative mt-4 text-[15px] text-muted-foreground">
                                             Most flows need a channel.{' '}
                                             <Link
-                                                href={
-                                                    channelsRoute().url
-                                                }
+                                                href={channelsRoute().url}
                                                 className="font-semibold text-(--c) underline-offset-4 hover:underline"
                                             >
                                                 Connect one first

@@ -48,11 +48,7 @@ export function listThreads(
         query.before = before;
     }
 
-    return request(
-        ThreadController.index({ query }),
-        undefined,
-        signal,
-    );
+    return request(ThreadController.index({ query }), undefined, signal);
 }
 
 export function getThread(
@@ -60,11 +56,7 @@ export function getThread(
     thread: string,
     signal?: AbortSignal,
 ): Promise<ThreadResponse> {
-    return request(
-        ThreadController.show({ thread }),
-        undefined,
-        signal,
-    );
+    return request(ThreadController.show({ thread }), undefined, signal);
 }
 
 export function updateThread(
@@ -77,10 +69,7 @@ export function updateThread(
         snoozed_until?: string | null;
     },
 ): Promise<{ thread: InboxThreadDetail }> {
-    return request(
-        ThreadController.update({ thread }),
-        changes,
-    );
+    return request(ThreadController.update({ thread }), changes);
 }
 
 /** Answers with the workspace's unread count after reading. */
@@ -105,7 +94,7 @@ export function bulkUpdate(
 }
 
 /** Ask every channel again now. Answers with how many pulls were queued. */
-export function refreshInbox(workspace: string): Promise<{ queued: number }> {
+export function refreshInbox(_workspace: string): Promise<{ queued: number }> {
     return request(ThreadController.sync());
 }
 
@@ -114,10 +103,7 @@ export function sendReply(
     thread: string,
     body: { text: string; mark_done?: boolean; saved_reply_id?: string | null },
 ): Promise<{ message: InboxMessage; thread: InboxThreadDetail }> {
-    return request(
-        ThreadMessageController.reply({ thread }),
-        body,
-    );
+    return request(ThreadMessageController.reply({ thread }), body);
 }
 
 export function addNote(
@@ -125,10 +111,7 @@ export function addNote(
     thread: string,
     text: string,
 ): Promise<{ message: InboxMessage }> {
-    return request(
-        ThreadMessageController.note({ thread }),
-        { text },
-    );
+    return request(ThreadMessageController.note({ thread }), { text });
 }
 
 export function retryReply(
@@ -192,7 +175,5 @@ export function deleteSavedReply(
     workspace: string,
     reply: string,
 ): Promise<unknown> {
-    return request(
-        SavedReplyController.destroy({ reply }),
-    );
+    return request(SavedReplyController.destroy({ reply }));
 }

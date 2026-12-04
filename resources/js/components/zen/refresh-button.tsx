@@ -28,9 +28,7 @@ export function RefreshButton({ onClick, busy, label, ...rest }: Props) {
         setSlot(isMobile ? document.getElementById(TOP_BAR_SLOT) : null);
     }, [isMobile]);
 
-    const icon = (
-        <RefreshCw className={cn('size-5', busy && 'animate-spin')} />
-    );
+    const icon = <RefreshCw className={cn('size-5', busy && 'animate-spin')} />;
 
     if (isMobile) {
         return slot

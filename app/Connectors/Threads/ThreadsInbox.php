@@ -83,7 +83,7 @@ trait ThreadsInbox
     {
         $replyTo = $to->messageExternalId ?? $to->threadExternalId;
 
-        if ($replyTo === null || $replyTo === '') {
+        if ($replyTo === '') {
             throw new PermanentError('This Threads conversation has no reply to answer.', 'platform_rejected');
         }
 

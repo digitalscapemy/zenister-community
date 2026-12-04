@@ -61,7 +61,7 @@ type State =
 function Detail({
     post,
     channel,
-    workspace,
+    workspace: _workspace,
     canExport,
 }: {
     post: InsightsPostDetail;

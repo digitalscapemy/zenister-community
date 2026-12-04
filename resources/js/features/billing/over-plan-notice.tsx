@@ -17,7 +17,7 @@ const count = (n: number, one: string, many: string) =>
  * Zenister did about it, one rule each. Shown after a plan ended or was
  * downgraded; renders nothing when the workspace is within its plan.
  */
-export function OverPlanNotice({ workspace, overPlan }: Props) {
+export function OverPlanNotice({ workspace: _workspace, overPlan }: Props) {
     const { channels: ch, flows: fl, members, posts } = overPlan;
 
     const lines: {

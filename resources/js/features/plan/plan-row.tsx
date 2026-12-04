@@ -122,7 +122,10 @@ export function PlanRow({ post, workspace, timezone, actions, day }: Props) {
                 <PostArt post={post} className="h-[70px] w-14" />
 
                 <div
-                    className={cn('min-w-0', !art && 'col-span-2 @2xl:col-span-1')}
+                    className={cn(
+                        'min-w-0',
+                        !art && 'col-span-2 @2xl:col-span-1',
+                    )}
                 >
                     <p
                         className={cn(

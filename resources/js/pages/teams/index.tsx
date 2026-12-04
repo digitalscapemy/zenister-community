@@ -1,18 +1,18 @@
-import { Head, Link, usePage } from "@inertiajs/react";
-import { ArrowRight, LogOut, Plus } from "lucide-react";
-import { motion } from "motion/react";
-import { useState } from "react";
-import CreateTeamModal from "@/components/create-team-modal";
-import LeaveTeamModal from "@/components/leave-team-modal";
-import { Button } from "@/components/ui/button";
-import { WorkspaceTile } from "@/components/zen/account-menu";
-import { Panel } from "@/components/zen/panel";
-import { RoleBadge } from "@/components/zen/role";
-import SettingsLayout from "@/layouts/settings/layout";
-import { fadeUp, stagger } from "@/lib/motion";
-import { show as billing } from "@/routes/billing";
-import { edit } from "@/routes/teams";
-import type { Team } from "@/types";
+import { Head, Link, usePage } from '@inertiajs/react';
+import { ArrowRight, LogOut, Plus } from 'lucide-react';
+import { motion } from 'motion/react';
+import { useState } from 'react';
+import CreateTeamModal from '@/components/create-team-modal';
+import LeaveTeamModal from '@/components/leave-team-modal';
+import { Button } from '@/components/ui/button';
+import { WorkspaceTile } from '@/components/zen/account-menu';
+import { Panel } from '@/components/zen/panel';
+import { RoleBadge } from '@/components/zen/role';
+import SettingsLayout from '@/layouts/settings/layout';
+import { fadeUp, stagger } from '@/lib/motion';
+import { show as billing } from '@/routes/billing';
+import { edit } from '@/routes/teams';
+import type { Team } from '@/types';
 
 type Props = {
     teams: Team[];
@@ -57,9 +57,9 @@ export default function TeamsIndex({ teams }: Props) {
 
             <motion.div variants={stagger} className="grid gap-3">
                 {teams.map((team) => {
-                    const canLeave = !team.isPersonal && team.role !== "owner";
+                    const canLeave = !team.isPersonal && team.role !== 'owner';
                     const canManage =
-                        team.role === "owner" || team.role === "admin";
+                        team.role === 'owner' || team.role === 'admin';
 
                     return (
                         <Panel
@@ -115,11 +115,11 @@ export default function TeamsIndex({ teams }: Props) {
                                         href={edit(team.slug)}
                                         data-test={
                                             canManage
-                                                ? "team-edit-button"
-                                                : "team-view-button"
+                                                ? 'team-edit-button'
+                                                : 'team-view-button'
                                         }
                                     >
-                                        {canManage ? "Manage" : "View members"}
+                                        {canManage ? 'Manage' : 'View members'}
                                         <ArrowRight />
                                     </Link>
                                 </Button>

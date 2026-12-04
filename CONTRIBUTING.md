@@ -39,12 +39,12 @@ Zenister is licensed under the GNU Affero General Public License v3.0
    <https://developercertificate.org>). It says you wrote the change, or have
    the right to submit it under the project's license:
 
-   ```bash
-   git commit -s -m "Fix the queue slot order"
-   ```
+    ```bash
+    git commit -s -m "Fix the queue slot order"
+    ```
 
-   This adds a `Signed-off-by: Your Name <you@example.com>` line. Use your real
-   name and an address you can be reached at.
+    This adds a `Signed-off-by: Your Name <you@example.com>` line. Use your real
+    name and an address you can be reached at.
 
 2. **Sign the [Contributor License Agreement](CLA.md) once.** A bot comments on your
    first pull request with a link; it takes a minute. You keep the copyright of
